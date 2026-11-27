@@ -1,0 +1,18 @@
+# Arduino / PlatformIO
+build/
+.pio/
+*.hex
+*.elf
+# Node-RED runtime files (credentials stay out of the repo)
+.node-red/
+flows_cred.json
+.config.*.json
+node_modules/
+# Historian data
+SECADO_DATOS/
+*.csv
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

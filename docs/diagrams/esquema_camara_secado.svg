@@ -1,0 +1,343 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 1175" width="1700" height="1175" font-family="Arial, Helvetica, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1700" height="1175" fill="#ffffff"/>
+<text x="850.0" y="36" font-size="22" font-weight="bold" fill="#16202a" text-anchor="middle">CÁMARA DE SECADO DE ALIMENTOS · Mapa de conexiones y arquitectura de comunicación</text>
+<text x="850.0" y="60" font-size="14" font-weight="normal" fill="#5d6b7a" text-anchor="middle">Protocolos: Modbus RTU sobre RS485 · UART · MQTT · OPC UA · Modbus TCP · HTTPS (Telegram) · E/S: DHT11, FC-51 (DI), potenciómetro (AI), buzzer (DO), ventilador PWM (AO)</text>
+<rect x="40" y="80" width="420" height="125" rx="8" fill="#f3e5f5" stroke="#8e24aa" stroke-width="2"/>
+<text x="60" y="104" font-size="16" font-weight="bold" fill="#16202a" text-anchor="start">CELULAR · zona WiFi 2,4 GHz</text>
+<text x="60" y="126" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">Nombre y clave → WIFI_SSID / WIFI_PASS</text>
+<text x="60" y="148" font-size="13" font-weight="bold" fill="#16202a" text-anchor="start">APP (distinta del HMI): Telegram</text>
+<text x="60" y="168" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">alertas · /estado · /reporte · /ayuda</text>
+<text x="60" y="190" font-size="12" font-weight="normal" fill="#5d6b7a" text-anchor="start">Internet: api.telegram.org por HTTPS</text>
+<rect x="520" y="80" width="1140" height="125" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<text x="536" y="102" font-size="15" font-weight="bold" fill="#16202a" text-anchor="start">COMPUTADOR (su IP va en MQTT_HOST del ESP8266)</text>
+<rect x="536" y="112" width="220" height="84" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="548" y="132" font-size="13" font-weight="bold" fill="#16202a" text-anchor="start">Mosquitto (broker)</text>
+<text x="548" y="152" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">MQTT · puerto 1883</text>
+<text x="548" y="172" font-size="12" font-weight="normal" fill="#5d6b7a" text-anchor="start">tópicos secado/camara1/…</text>
+<text x="548" y="189" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="start">telemetry · status · cmd · ack</text>
+<rect x="770" y="112" width="640" height="84" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="782" y="132" font-size="13" font-weight="bold" fill="#16202a" text-anchor="start">Node-RED · SCADA</text>
+<text x="782" y="152" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">HMI: http://IP:1880/ui · Reporte (texto y gráfico): http://IP:1880/reporte</text>
+<text x="782" y="170" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">Historial CSV en C:/SECADO_DATOS · Alertas Telegram (HTTPS)</text>
+<text x="782" y="188" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">Servidor OPC UA: opc.tcp://IP:4840/UA/CamaraSecado · Servidor Modbus TCP: IP:502</text>
+<rect x="1424" y="112" width="222" height="84" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="1436" y="132" font-size="13" font-weight="bold" fill="#16202a" text-anchor="start">Clientes de prueba</text>
+<text x="1436" y="152" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">UaExpert → OPC UA</text>
+<text x="1436" y="170" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">QModMaster → Modbus TCP</text>
+<text x="1436" y="188" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">Navegador → HMI</text>
+<line x1="756" y1="154" x2="770" y2="154" stroke="#1565c0" stroke-width="3" stroke-linecap="round"/>
+<line x1="1410" y1="154" x2="1424" y2="154" stroke="#1565c0" stroke-width="3" stroke-linecap="round"/>
+<line x1="460" y1="140" x2="520" y2="140" stroke="#8e24aa" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 6"/>
+<text x="490" y="132" font-size="12" font-weight="normal" fill="#8e24aa" text-anchor="middle">WiFi</text>
+<line x1="155" y1="205" x2="155" y2="235" stroke="#8e24aa" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 6"/>
+<text x="165" y="226" font-size="12" font-weight="normal" fill="#8e24aa" text-anchor="start">WiFi · MQTT</text>
+<line x1="40" y1="740" x2="1570" y2="740" stroke="#d32f2f" stroke-width="6" stroke-linecap="round"/>
+<line x1="40" y1="768" x2="1570" y2="768" stroke="#1f2937" stroke-width="6" stroke-linecap="round"/>
+<line x1="40" y1="818" x2="1570" y2="818" stroke="#ef6c00" stroke-width="4" stroke-linecap="round"/>
+<line x1="40" y1="844" x2="1570" y2="844" stroke="#00838f" stroke-width="4" stroke-linecap="round"/>
+<rect x="40" y="235" width="480" height="265" rx="8" fill="#eceff1" stroke="#37474f" stroke-width="2.5"/>
+<text x="55" y="259" font-size="15" font-weight="bold" fill="#16202a" text-anchor="start">MAESTRO · UNO R3 + WiFi (ATmega328P + ESP8266)</text>
+<rect x="55" y="271" width="200" height="104" rx="8" fill="#ffffff" stroke="#1565c0" stroke-width="2"/>
+<text x="155" y="293" font-size="14" font-weight="bold" fill="#16202a" text-anchor="middle">ESP8266 integrado</text>
+<text x="155" y="314" font-size="13" font-weight="normal" fill="#16202a" text-anchor="middle">WiFi + MQTT</text>
+<text x="155" y="333" font-size="12" font-weight="normal" fill="#5d6b7a" text-anchor="middle">maestro_esp8266_secado</text>
+<rect x="305" y="271" width="200" height="104" rx="8" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+<text x="405" y="293" font-size="14" font-weight="bold" fill="#16202a" text-anchor="middle">ATmega328P</text>
+<text x="405" y="314" font-size="13" font-weight="normal" fill="#16202a" text-anchor="middle">Maestro Modbus + control</text>
+<text x="405" y="333" font-size="12" font-weight="normal" fill="#5d6b7a" text-anchor="middle">maestro_atmega328p_secado</text>
+<line x1="255" y1="323" x2="305" y2="323" stroke="#37474f" stroke-width="3" stroke-linecap="round"/>
+<text x="280" y="315" font-size="11" font-weight="normal" fill="#16202a" text-anchor="middle">Serial</text>
+<text x="280" y="341" font-size="11" font-weight="normal" fill="#16202a" text-anchor="middle">9600</text>
+<text x="280" y="395" font-size="12" font-weight="bold" fill="#37474f" text-anchor="middle">Enlace interno UART: DIP 1 y 2 en ON · pines 0 y 1 libres</text>
+<text x="280" y="417" font-size="12" font-weight="normal" fill="#37474f" text-anchor="middle">Control P: vel = 25 %/°C × (T − consigna) · solo con bandeja</text>
+<text x="370" y="472" font-size="12" font-weight="bold" fill="#d32f2f" text-anchor="start">5V: NO va al riel</text>
+<line x1="85" y1="500" x2="85" y2="540" stroke="#2e7d32" stroke-width="3" stroke-linecap="round"/>
+<line x1="145" y1="500" x2="145" y2="522" stroke="#8e24aa" stroke-width="3" stroke-linecap="round"/>
+<polyline points="125,540 125,522 165,522 165,540" fill="none" stroke="#8e24aa" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="145" cy="522" r="5" fill="#8e24aa"/>
+<line x1="205" y1="500" x2="205" y2="540" stroke="#1565c0" stroke-width="3" stroke-linecap="round"/>
+<text x="85" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">D10</text>
+<text x="85" y="489" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="middle">RX</text>
+<text x="145" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">D8</text>
+<text x="145" y="489" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="middle">DE/RE</text>
+<text x="205" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">D11</text>
+<text x="205" y="489" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="middle">TX</text>
+<text x="145" y="516" font-size="10" font-weight="normal" fill="#8e24aa" text-anchor="middle">puente</text>
+<line x1="265" y1="500" x2="265" y2="768" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="265" cy="768" r="5" fill="#1f2937"/>
+<text x="265" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">GND</text>
+<rect x="60" y="540" width="170" height="140" rx="6" fill="#1e3a8a" stroke="#0f1f4d" stroke-width="2"/>
+<rect x="122" y="590" width="46" height="34" rx="2" fill="#111" stroke="#000" stroke-width="1"/>
+<text x="145" y="612" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">MAX485</text>
+<rect x="180" y="628" width="40" height="28" rx="3" fill="#4caf50" stroke="#2e7d32" stroke-width="1"/>
+<text x="200" y="646" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">A B</text>
+<rect x="80" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="85" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">RO</text>
+<rect x="120" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="125" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">RE</text>
+<rect x="160" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="165" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">DE</text>
+<rect x="200" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="205" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">DI</text>
+<rect x="80" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="85" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">VCC</text>
+<rect x="120" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="125" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">B</text>
+<rect x="160" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="165" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">A</text>
+<rect x="200" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="205" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">GND</text>
+<text x="145" y="582" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">MAX485 MAESTRO</text>
+<line x1="85" y1="680" x2="85" y2="740" stroke="#d32f2f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="85" cy="740" r="5" fill="#d32f2f"/>
+<line x1="125" y1="680" x2="125" y2="844" stroke="#00838f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="125" cy="844" r="5" fill="#00838f"/>
+<line x1="165" y1="680" x2="165" y2="818" stroke="#ef6c00" stroke-width="3" stroke-linecap="round"/>
+<circle cx="165" cy="818" r="5" fill="#ef6c00"/>
+<line x1="205" y1="680" x2="205" y2="768" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="205" cy="768" r="5" fill="#1f2937"/>
+<rect x="302" y="526" width="218" height="158" rx="8" fill="#ffffff" stroke="#37474f" stroke-width="1.5"/>
+<text x="411" y="546" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">Interruptores DIP (placa M)</text>
+<text x="312" y="570" font-size="12" font-weight="bold" fill="#16202a" text-anchor="start">1 y 2 ON</text>
+<text x="312" y="584" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="start">ATmega ↔ ESP8266 (funcionar)</text>
+<text x="312" y="600" font-size="12" font-weight="bold" fill="#16202a" text-anchor="start">3 y 4 ON</text>
+<text x="312" y="614" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="start">USB ↔ ATmega (subir / monitor)</text>
+<text x="312" y="630" font-size="12" font-weight="bold" fill="#16202a" text-anchor="start">5, 6 y 7 ON</text>
+<text x="312" y="644" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="start">USB ↔ ESP8266 (subir)</text>
+<text x="312" y="660" font-size="12" font-weight="bold" fill="#16202a" text-anchor="start">5 y 6 ON</text>
+<text x="312" y="674" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="start">USB ↔ ESP8266 (monitor)</text>
+<rect x="560" y="235" width="250" height="265" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="685" y="259" font-size="15" font-weight="bold" fill="#16202a" text-anchor="middle">ESCLAVO 1 · UNO R4 WiFi</text>
+<text x="685" y="278" font-size="12" font-weight="normal" fill="#5d6b7a" text-anchor="middle">ID 1 · esclavo1_r4_secado</text>
+<text x="665" y="311" font-size="12" font-weight="normal" fill="#5d6b7a" text-anchor="middle">HR0 T · HR1 H · HR2 buzzer</text>
+<text x="665" y="327" font-size="12" font-weight="normal" fill="#5d6b7a" text-anchor="middle">HR3 consigna · HR4 pot</text>
+<text x="665" y="343" font-size="12" font-weight="normal" fill="#5d6b7a" text-anchor="middle">HR5 estado DHT11</text>
+<text x="685" y="385" font-size="12" font-weight="bold" fill="#d32f2f" text-anchor="middle">5V: NO va al riel</text>
+<line x1="605" y1="500" x2="605" y2="540" stroke="#2e7d32" stroke-width="3" stroke-linecap="round"/>
+<line x1="665" y1="500" x2="665" y2="522" stroke="#8e24aa" stroke-width="3" stroke-linecap="round"/>
+<polyline points="645,540 645,522 685,522 685,540" fill="none" stroke="#8e24aa" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="665" cy="522" r="5" fill="#8e24aa"/>
+<line x1="725" y1="500" x2="725" y2="540" stroke="#1565c0" stroke-width="3" stroke-linecap="round"/>
+<text x="605" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">D0</text>
+<text x="605" y="489" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="middle">RX1</text>
+<text x="665" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">D8</text>
+<text x="665" y="489" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="middle">DE/RE</text>
+<text x="725" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">D1</text>
+<text x="725" y="489" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="middle">TX1</text>
+<text x="665" y="516" font-size="10" font-weight="normal" fill="#8e24aa" text-anchor="middle">puente</text>
+<line x1="785" y1="500" x2="785" y2="768" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="785" cy="768" r="5" fill="#1f2937"/>
+<text x="785" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">GND</text>
+<rect x="580" y="540" width="170" height="140" rx="6" fill="#1e3a8a" stroke="#0f1f4d" stroke-width="2"/>
+<rect x="642" y="590" width="46" height="34" rx="2" fill="#111" stroke="#000" stroke-width="1"/>
+<text x="665" y="612" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">MAX485</text>
+<rect x="700" y="628" width="40" height="28" rx="3" fill="#4caf50" stroke="#2e7d32" stroke-width="1"/>
+<text x="720" y="646" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">A B</text>
+<rect x="600" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="605" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">RO</text>
+<rect x="640" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="645" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">RE</text>
+<rect x="680" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="685" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">DE</text>
+<rect x="720" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="725" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">DI</text>
+<rect x="600" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="605" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">VCC</text>
+<rect x="640" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="645" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">B</text>
+<rect x="680" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="685" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">A</text>
+<rect x="720" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="725" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">GND</text>
+<text x="665" y="582" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">MAX485 ESCLAVO 1</text>
+<line x1="605" y1="680" x2="605" y2="740" stroke="#d32f2f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="605" cy="740" r="5" fill="#d32f2f"/>
+<line x1="645" y1="680" x2="645" y2="844" stroke="#00838f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="645" cy="844" r="5" fill="#00838f"/>
+<line x1="685" y1="680" x2="685" y2="818" stroke="#ef6c00" stroke-width="3" stroke-linecap="round"/>
+<circle cx="685" cy="818" r="5" fill="#ef6c00"/>
+<line x1="725" y1="680" x2="725" y2="768" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="725" cy="768" r="5" fill="#1f2937"/>
+<text x="798" y="298" font-size="13" font-weight="bold" fill="#16202a" text-anchor="end">D4</text>
+<line x1="810" y1="293" x2="860" y2="293" stroke="#6d4c41" stroke-width="3" stroke-linecap="round"/>
+<text x="860" y="271" font-size="12" font-weight="bold" fill="#16202a" text-anchor="start">DHT11 · 1 hilo</text>
+<rect x="860" y="277" width="145" height="60" rx="8" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+<text x="870" y="298" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">S  (DATA)</text>
+<text x="870" y="316" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">+  (VCC)</text>
+<text x="870" y="334" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">−  (GND)</text>
+<polyline points="1005,311 1030,311" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="1030" y1="311" x2="1030" y2="740" stroke="#d32f2f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1030" cy="740" r="5" fill="#d32f2f"/>
+<polyline points="1005,329 1048,329" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="1048" y1="329" x2="1048" y2="768" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1048" cy="768" r="5" fill="#1f2937"/>
+<text x="798" y="386" font-size="13" font-weight="bold" fill="#16202a" text-anchor="end">D6</text>
+<line x1="810" y1="381" x2="860" y2="381" stroke="#6d4c41" stroke-width="3" stroke-linecap="round"/>
+<text x="860" y="359" font-size="12" font-weight="bold" fill="#16202a" text-anchor="start">Buzzer (DO)</text>
+<rect x="860" y="365" width="120" height="60" rx="8" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+<text x="870" y="386" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">S</text>
+<text x="870" y="404" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">+ (centro)</text>
+<text x="870" y="422" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">−</text>
+<polyline points="980,399 992,399" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="992" y1="399" x2="992" y2="740" stroke="#d32f2f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="992" cy="740" r="5" fill="#d32f2f"/>
+<polyline points="980,417 1012,417" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="1012" y1="417" x2="1012" y2="768" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1012" cy="768" r="5" fill="#1f2937"/>
+<text x="798" y="492" font-size="13" font-weight="bold" fill="#16202a" text-anchor="end">A0</text>
+<line x1="810" y1="487" x2="860" y2="487" stroke="#6d4c41" stroke-width="3" stroke-linecap="round"/>
+<text x="860" y="447" font-size="12" font-weight="bold" fill="#16202a" text-anchor="start">Potenciómetro (AI)</text>
+<rect x="860" y="453" width="120" height="62" rx="8" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+<text x="868" y="474" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">A → +5V</text>
+<text x="868" y="492" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">B cursor → A0</text>
+<text x="868" y="510" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">C → GND</text>
+<polyline points="980,469 992,469" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="992" cy="469" r="5" fill="#d32f2f"/>
+<polyline points="980,505 1012,505" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1012" cy="505" r="5" fill="#1f2937"/>
+<text x="860" y="531" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="start">consigna 15,0 a 35,0 °C</text>
+<rect x="1080" y="235" width="250" height="265" rx="8" fill="#fff3e0" stroke="#ef6c00" stroke-width="2.5"/>
+<text x="1205" y="259" font-size="15" font-weight="bold" fill="#16202a" text-anchor="middle">ESCLAVO 2 · Arduino Mega 2560</text>
+<text x="1205" y="278" font-size="12" font-weight="normal" fill="#5d6b7a" text-anchor="middle">ID 2 · esclavo2_mega_secado</text>
+<text x="1205" y="295" font-size="12" font-weight="normal" fill="#5d6b7a" text-anchor="middle">HR0 bandeja · HR1 vel % · HR2 conteo</text>
+<line x1="1125" y1="500" x2="1125" y2="540" stroke="#2e7d32" stroke-width="3" stroke-linecap="round"/>
+<line x1="1185" y1="500" x2="1185" y2="522" stroke="#8e24aa" stroke-width="3" stroke-linecap="round"/>
+<polyline points="1165,540 1165,522 1205,522 1205,540" fill="none" stroke="#8e24aa" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1185" cy="522" r="5" fill="#8e24aa"/>
+<line x1="1245" y1="500" x2="1245" y2="540" stroke="#1565c0" stroke-width="3" stroke-linecap="round"/>
+<text x="1125" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">19</text>
+<text x="1125" y="489" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="middle">RX1</text>
+<text x="1185" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">8</text>
+<text x="1185" y="489" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="middle">DE/RE</text>
+<text x="1245" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">18</text>
+<text x="1245" y="489" font-size="11" font-weight="normal" fill="#5d6b7a" text-anchor="middle">TX1</text>
+<text x="1185" y="516" font-size="10" font-weight="normal" fill="#8e24aa" text-anchor="middle">puente</text>
+<line x1="1285" y1="500" x2="1285" y2="768" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1285" cy="768" r="5" fill="#1f2937"/>
+<text x="1285" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">GND</text>
+<line x1="1315" y1="500" x2="1315" y2="740" stroke="#d32f2f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1315" cy="740" r="5" fill="#d32f2f"/>
+<text x="1315" y="472" font-size="13" font-weight="bold" fill="#16202a" text-anchor="middle">5V</text>
+<rect x="1100" y="540" width="170" height="140" rx="6" fill="#1e3a8a" stroke="#0f1f4d" stroke-width="2"/>
+<rect x="1162" y="590" width="46" height="34" rx="2" fill="#111" stroke="#000" stroke-width="1"/>
+<text x="1185" y="612" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">MAX485</text>
+<rect x="1220" y="628" width="40" height="28" rx="3" fill="#4caf50" stroke="#2e7d32" stroke-width="1"/>
+<text x="1240" y="646" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">A B</text>
+<rect x="1120" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="1125" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">RO</text>
+<rect x="1160" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="1165" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">RE</text>
+<rect x="1200" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="1205" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">DE</text>
+<rect x="1240" y="536" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="1245" y="562" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">DI</text>
+<rect x="1120" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="1125" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">VCC</text>
+<rect x="1160" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="1165" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">B</text>
+<rect x="1200" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="1205" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">A</text>
+<rect x="1240" y="674" width="10" height="10" rx="1" fill="#d4af37" stroke="#8a6d1d" stroke-width="1"/>
+<text x="1245" y="668" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">GND</text>
+<text x="1185" y="582" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">MAX485 ESCLAVO 2</text>
+<line x1="1125" y1="680" x2="1125" y2="740" stroke="#d32f2f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1125" cy="740" r="5" fill="#d32f2f"/>
+<line x1="1165" y1="680" x2="1165" y2="844" stroke="#00838f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1165" cy="844" r="5" fill="#00838f"/>
+<line x1="1205" y1="680" x2="1205" y2="818" stroke="#ef6c00" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1205" cy="818" r="5" fill="#ef6c00"/>
+<line x1="1245" y1="680" x2="1245" y2="768" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1245" cy="768" r="5" fill="#1f2937"/>
+<text x="1205" y="385" font-size="12" font-weight="bold" fill="#d32f2f" text-anchor="middle">Su 5V alimenta el riel +5V</text>
+<text x="1318" y="335" font-size="13" font-weight="bold" fill="#16202a" text-anchor="end">D2</text>
+<line x1="1330" y1="330" x2="1380" y2="330" stroke="#6d4c41" stroke-width="3" stroke-linecap="round"/>
+<rect x="1380" y="310" width="140" height="70" rx="8" fill="#ffffff" stroke="#ef6c00" stroke-width="2"/>
+<text x="1450" y="305" font-size="12" font-weight="bold" fill="#16202a" text-anchor="middle">FC-51 (DI)</text>
+<text x="1390" y="335" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">OUT</text>
+<text x="1390" y="355" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">GND</text>
+<text x="1390" y="375" font-size="12" font-weight="normal" fill="#16202a" text-anchor="start">VCC</text>
+<text x="1512" y="335" font-size="10" font-weight="normal" fill="#5d6b7a" text-anchor="end">LOW =</text>
+<text x="1512" y="347" font-size="10" font-weight="normal" fill="#5d6b7a" text-anchor="end">bandeja</text>
+<polyline points="1520,370 1552,370" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="1552" y1="370" x2="1552" y2="740" stroke="#d32f2f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1552" cy="740" r="5" fill="#d32f2f"/>
+<polyline points="1520,350 1568,350" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="1568" y1="350" x2="1568" y2="768" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1568" cy="768" r="5" fill="#1f2937"/>
+<text x="1318" y="410" font-size="13" font-weight="bold" fill="#16202a" text-anchor="end">D6 PWM</text>
+<line x1="1330" y1="405" x2="1348" y2="405" stroke="#6d4c41" stroke-width="3" stroke-linecap="round"/>
+<polyline points="1348,405 1348,620 1370,620" fill="none" stroke="#6d4c41" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1370" y="612" width="44" height="16" rx="2" fill="#fff" stroke="#6d4c41" stroke-width="2"/>
+<text x="1392" y="607" font-size="11" font-weight="bold" fill="#16202a" text-anchor="middle">1 kΩ</text>
+<line x1="1414" y1="620" x2="1451" y2="620" stroke="#6d4c41" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1468" cy="620" r="22" fill="#fff" stroke="#333" stroke-width="2"/>
+<line x1="1458" y1="607" x2="1458" y2="633" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+<line x1="1446" y1="620" x2="1458" y2="620" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+<line x1="1458" y1="614" x2="1476" y2="602" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+<line x1="1458" y1="626" x2="1476" y2="638" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+<polygon points="1476,638 1467,636 1472,629" fill="#333"/>
+<text x="1452" y="610" font-size="11" font-weight="bold" fill="#16202a" text-anchor="end">B</text>
+<text x="1482" y="602" font-size="11" font-weight="bold" fill="#16202a" text-anchor="start">C</text>
+<text x="1482" y="648" font-size="11" font-weight="bold" fill="#16202a" text-anchor="start">E</text>
+<text x="1496" y="624" font-size="11" font-weight="bold" fill="#16202a" text-anchor="start">2N2222</text>
+<text x="1496" y="637" font-size="10" font-weight="normal" fill="#5d6b7a" text-anchor="start">(NPN)</text>
+<polyline points="1476,602 1476,580" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1476,638 1476,660" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="1476" y1="660" x2="1476" y2="768" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1476" cy="768" r="5" fill="#1f2937"/>
+<rect x="1446" y="522" width="60" height="58" rx="8" fill="#ffffff" stroke="#ef6c00" stroke-width="2"/>
+<circle cx="1476" cy="551" r="17" fill="none" stroke="#ef6c00" stroke-width="2"/>
+<text x="1476" y="556" font-size="11" font-weight="bold" fill="#ef6c00" text-anchor="middle">FAN</text>
+<text x="1442" y="536" font-size="14" font-weight="bold" fill="#d32f2f" text-anchor="end">+</text>
+<text x="1442" y="578" font-size="14" font-weight="bold" fill="#16202a" text-anchor="end">−</text>
+<line x1="1476" y1="522" x2="1476" y2="508" stroke="#d32f2f" stroke-width="3" stroke-linecap="round"/>
+<line x1="1476" y1="580" x2="1476" y2="580" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+<polyline points="1476,508 1552,508" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1552" cy="508" r="5" fill="#d32f2f"/>
+<polyline points="1476,508 1424,508 1424,536" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1424,564 1424,580 1476,580" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1476" cy="580" r="5" fill="#1f2937"/>
+<polygon points="1415,562 1433,562 1424,546" fill="#333"/>
+<line x1="1414" y1="544" x2="1434" y2="544" stroke="#9e9e9e" stroke-width="4" stroke-linecap="round"/>
+<line x1="1424" y1="536" x2="1424" y2="544" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+<line x1="1424" y1="562" x2="1424" y2="564" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+<text x="1410" y="550" font-size="10" font-weight="bold" fill="#16202a" text-anchor="end">1N4007</text>
+<text x="1410" y="563" font-size="9" font-weight="normal" fill="#5d6b7a" text-anchor="end">franja a +5V</text>
+<text x="1342" y="662" font-size="11" font-weight="bold" fill="#6d4c41" text-anchor="start">Ventilador VN-241</text>
+<text x="1342" y="676" font-size="11" font-weight="normal" fill="#6d4c41" text-anchor="start">salida análoga (PWM)</text>
+<text x="1342" y="690" font-size="11" font-weight="bold" fill="#6d4c41" text-anchor="start">por 2N2222 + 1N4007</text>
+<text x="1582" y="745" font-size="14" font-weight="bold" fill="#d32f2f" text-anchor="start">+5V (riel rojo)</text>
+<text x="1582" y="773" font-size="14" font-weight="bold" fill="#1f2937" text-anchor="start">GND (riel azul)</text>
+<text x="1582" y="823" font-size="14" font-weight="bold" fill="#ef6c00" text-anchor="start">Bus A</text>
+<text x="1582" y="849" font-size="14" font-weight="bold" fill="#00838f" text-anchor="start">Bus B</text>
+<text x="1582" y="718" font-size="12" font-weight="bold" fill="#5d6b7a" text-anchor="start">Protoboard:</text>
+<rect x="40" y="882" width="1620" height="278" rx="8" fill="#fafafa" stroke="#9e9e9e" stroke-width="1.5"/>
+<text x="60" y="908" font-size="15" font-weight="bold" fill="#16202a" text-anchor="start">LEYENDA Y DATOS CLAVE</text>
+<line x1="60" y1="930" x2="94" y2="930" stroke="#d32f2f" stroke-width="4" stroke-linecap="round"/>
+<text x="102" y="935" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">+5V</text>
+<line x1="246" y1="930" x2="280" y2="930" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+<text x="288" y="935" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">GND</text>
+<line x1="432" y1="930" x2="466" y2="930" stroke="#2e7d32" stroke-width="4" stroke-linecap="round"/>
+<text x="474" y="935" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">RX ← RO</text>
+<line x1="618" y1="930" x2="652" y2="930" stroke="#1565c0" stroke-width="4" stroke-linecap="round"/>
+<text x="660" y="935" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">TX → DI</text>
+<line x1="804" y1="930" x2="838" y2="930" stroke="#8e24aa" stroke-width="4" stroke-linecap="round"/>
+<text x="846" y="935" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">DE/RE (puenteados)</text>
+<line x1="990" y1="930" x2="1024" y2="930" stroke="#6d4c41" stroke-width="4" stroke-linecap="round"/>
+<text x="1032" y="935" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">Señal sensor/actuador</text>
+<line x1="1176" y1="930" x2="1210" y2="930" stroke="#ef6c00" stroke-width="4" stroke-linecap="round"/>
+<text x="1218" y="935" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">Bus A</text>
+<line x1="1362" y1="930" x2="1396" y2="930" stroke="#00838f" stroke-width="4" stroke-linecap="round"/>
+<text x="1404" y="935" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">Bus B</text>
+<circle cx="68" cy="958" r="5" fill="#333"/>
+<text x="82" y="963" font-size="13" font-weight="normal" fill="#16202a" text-anchor="start">= unión. Las líneas que se cruzan SIN punto NO están conectadas.</text>
+<text x="60" y="990" font-size="12.5" font-weight="normal" fill="#16202a" text-anchor="start">• MAX485 (todos iguales): regleta de un lado RO · RE · DE · DI; regleta del otro lado VCC · B · A · GND. RE y DE van unidos con un cable corto al mismo pin de la placa.</text>
+<text x="60" y="1009" font-size="12.5" font-weight="normal" fill="#16202a" text-anchor="start">  RO va al RX de la placa y DI al TX. Todo es de 5 V: los RO van DIRECTOS, sin divisores de voltaje.</text>
+<text x="60" y="1028" font-size="12.5" font-weight="normal" fill="#16202a" text-anchor="start">• Rieles: une el GND de las 3 placas al riel azul. El riel rojo +5V se alimenta SOLO desde el pin 5V del Mega; NO unas el 5V del UNO WiFi ni del R4 al riel, ni uses VIN.</text>
+<text x="60" y="1047" font-size="12.5" font-weight="normal" fill="#16202a" text-anchor="start">  Alimentación: maestro por USB del computador · R4 y Mega por USB (o adaptadores de 12 V y 9 V en su conector redondo). Prende las 3 juntas.</text>
+<text x="60" y="1066" font-size="12.5" font-weight="normal" fill="#16202a" text-anchor="start">• Ventilador VN-241 (5 V, 100 mA): un pin de Arduino da como máximo 20 mA, por eso va con transistor NPN 2N2222 (o S8050/BC337), resistencia de 1 kΩ en la base</text>
+<text x="60" y="1085" font-size="12.5" font-weight="normal" fill="#16202a" text-anchor="start">  y diodo 1N4007 en paralelo con el ventilador (franja hacia +5V). Rojo del ventilador a +5V, negro al colector. Confirma el orden E-B-C en la hoja de datos de tu transistor.</text>
+<text x="60" y="1104" font-size="12.5" font-weight="normal" fill="#16202a" text-anchor="start">• Buzzer: S a D6, centro a +5V, − a GND. DHT11 (módulo): S a D4. Maestro: DIP 3-4 para programar el ATmega, 5-6-7 el ESP8266, 1-2 para funcionar.</text>
+<text x="60" y="1123" font-size="12.5" font-weight="normal" fill="#16202a" text-anchor="start">• Potenciómetro 10 kΩ: A al riel +5V, C al riel GND, B (cursor) a A0 del R4. Ventilador por PWM en D6 del Mega (0-100 %, mínimo de arranque 35 %).</text>
+<text x="60" y="1142" font-size="12.5" font-weight="normal" fill="#16202a" text-anchor="start">• Control: con bandeja, vel = 25 %/°C × (T − consigna); con humedad ≥ 70 % al menos 60 %. Alarmas: T ≥ consigna + 3 °C, H ≥ 80 %, esclavo caído, dato inválido.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTplNTc3YTg1Yi0zMGZkLTRmMTYtOGIyMi1hM2M5NWMzNDU2NTkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCvLThrp3Nf+pHotkiGIfbMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkZjVkMmI0MC03ODcwLTQ2NGItYjA3Yi0yZDc3NjBkNzllNjhscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoe3JIBfKr3XZ0DBbkratqggAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggdMFGQaQrwI3IEtnonIVPuXdexQJ/bRznsY2XUuJYAU+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaE8WJtDyvQwwptoCr+tWX24AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICraq+x2NiaAyWDgAhDcl9HAdscC+/zvKOmkwND3ZueFZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GZGKZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmU1NzdhODViLTMwZmQtNGYxNi04YjIyLWEzYzk1YzM0NTY1OS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjg2YWUwMGNhLWUyM2EtNGUyYS05MDY5LTU4MThhMzU2YzdlZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB0wUZBpCvAjcgS2eichU+5d17FAn9tHOexjZdS4lgBT6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggx3dGdZVeLMDRx5Ee1GpoW5bx8/SEgf70xKByoAZN67WiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggmrQtcK1DvV7+VM+G4JSmSFnkXHPe7fGR8uHgLr/pLeF0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQO/QwP1gYEVHtHB+UgARXRCIXuRMv9NRYAalr7E+05ZwjDKlXM1WPErScQcg9NmO1azagl7ueFGOs33jIdCW9TM=</c2pa:manifest></metadata></svg>

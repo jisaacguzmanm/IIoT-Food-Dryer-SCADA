@@ -1,0 +1,1485 @@
+[
+    {
+        "id": "a100000001c5ec4d",
+        "type": "tab",
+        "label": "1 · Adquisición, HMI y control",
+        "disabled": false,
+        "info": "Telemetría MQTT del ESP8266, detección de alarmas y panel HMI (Dashboard en http://localhost:1880/ui)."
+    },
+    {
+        "id": "a200000002c5ec4d",
+        "type": "tab",
+        "label": "2 · Historial y reporte",
+        "disabled": false,
+        "info": "Guarda el proceso en CSV cada 5 s y sirve el reporte con texto y gráfico en http://localhost:1880/reporte."
+    },
+    {
+        "id": "a300000003c5ec4d",
+        "type": "tab",
+        "label": "3 · Alertas Telegram",
+        "disabled": false,
+        "info": "Envía alertas al celular y atiende /start, /estado, /reporte y /ayuda."
+    },
+    {
+        "id": "a400000004c5ec4d",
+        "type": "tab",
+        "label": "4 · OPC UA y Modbus TCP",
+        "disabled": false,
+        "info": "Servidor OPC UA (puerto 4840) y servidor Modbus TCP (puerto 502) con las variables de la cámara."
+    },
+    {
+        "id": "b000000005c5ec4d",
+        "type": "mqtt-broker",
+        "name": "Mosquitto local",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "nodered-camara-secado",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "d000000006c5ec4d",
+        "type": "ui_tab",
+        "name": "Cámara de secado",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "d100000007c5ec4d",
+        "type": "ui_group",
+        "name": "Proceso",
+        "tab": "d000000006c5ec4d",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "d100000008c5ec4d",
+        "type": "ui_group",
+        "name": "Estado y alarmas",
+        "tab": "d000000006c5ec4d",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "d100000009c5ec4d",
+        "type": "ui_group",
+        "name": "Control",
+        "tab": "d000000006c5ec4d",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "d10000000ac5ec4d",
+        "type": "ui_group",
+        "name": "Tendencias",
+        "tab": "d000000006c5ec4d",
+        "order": 4,
+        "disp": true,
+        "width": "12",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "d10000000bc5ec4d",
+        "type": "ui_group",
+        "name": "Reporte del día",
+        "tab": "d000000006c5ec4d",
+        "order": 5,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "d10000000cc5ec4d",
+        "type": "ui_group",
+        "name": "Eventos recientes",
+        "tab": "d000000006c5ec4d",
+        "order": 6,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "c000000011c5ec4d",
+        "type": "comment",
+        "z": "a100000001c5ec4d",
+        "name": "LEE ESTO: configuración en el nodo \"Configuración general\"",
+        "info": "Abre el nodo \"Configuración general\" y pega el token de tu bot de Telegram. La carpeta del historial es C:/SECADO_DATOS.",
+        "x": 230,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "f000000012c5ec4d",
+        "type": "function",
+        "z": "a100000001c5ec4d",
+        "name": "Configuración general",
+        "func": "// ================= CONFIGURACIÓN GENERAL (edita solo esta parte) =================\nglobal.set('cfg', {\n    dataDir: 'C:/SECADO_DATOS',                    // carpeta donde se guarda el historial (CSV)\n    tgToken: 'PEGAR_AQUI_EL_TOKEN_DE_BOTFATHER',   // token del bot de Telegram\n    tgChat:  ''                                    // se llena solo al enviar /start al bot (o pega aquí tu chat id)\n});\n// =================================================================================\nconst c = global.get('cfg');\nconst tg = c.tgToken.indexOf(':') > 0 ? 'Telegram listo' : 'falta el token de Telegram';\nnode.status({ fill: 'green', shape: 'dot', text: 'datos en ' + c.dataDir + ' | ' + tg });\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 80,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "i000000013c5ec4d",
+        "type": "inject",
+        "z": "a100000001c5ec4d",
+        "name": "al iniciar",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "0.5",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 80,
+        "wires": [
+            [
+                "f000000012c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "u000000014c5ec4d",
+        "type": "ui_gauge",
+        "z": "a100000001c5ec4d",
+        "name": "Temperatura",
+        "group": "d100000007c5ec4d",
+        "order": 1,
+        "width": "3",
+        "height": "3",
+        "gtype": "gage",
+        "title": "Temperatura",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 50,
+        "colors": [
+            "#2e7d32",
+            "#f9a825",
+            "#c62828"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 900,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "u000000015c5ec4d",
+        "type": "ui_gauge",
+        "z": "a100000001c5ec4d",
+        "name": "Humedad",
+        "group": "d100000007c5ec4d",
+        "order": 2,
+        "width": "3",
+        "height": "3",
+        "gtype": "gage",
+        "title": "Humedad",
+        "label": "%",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#1565c0",
+            "#2e7d32",
+            "#c62828"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 900,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "u000000016c5ec4d",
+        "type": "ui_gauge",
+        "z": "a100000001c5ec4d",
+        "name": "Consigna (potenciómetro)",
+        "group": "d100000007c5ec4d",
+        "order": 3,
+        "width": "3",
+        "height": "3",
+        "gtype": "donut",
+        "title": "Consigna (potenciómetro)",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 15,
+        "max": 35,
+        "colors": [
+            "#455a64",
+            "#455a64",
+            "#455a64"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 920,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "u000000017c5ec4d",
+        "type": "ui_gauge",
+        "z": "a100000001c5ec4d",
+        "name": "Ventilador",
+        "group": "d100000007c5ec4d",
+        "order": 4,
+        "width": "3",
+        "height": "3",
+        "gtype": "gage",
+        "title": "Ventilador",
+        "label": "%",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#90a4ae",
+            "#2e7d32",
+            "#1b5e20"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 900,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "u100000018c5ec4d",
+        "type": "ui_chart",
+        "z": "a100000001c5ec4d",
+        "name": "Temperatura y consigna (°C)",
+        "group": "d10000000ac5ec4d",
+        "order": 1,
+        "width": "6",
+        "height": "5",
+        "label": "Temperatura y consigna (°C)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "Esperando datos",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": "30",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#c62828",
+            "#000000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 920,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "u100000019c5ec4d",
+        "type": "ui_chart",
+        "z": "a100000001c5ec4d",
+        "name": "Humedad (%) y ventilador (%)",
+        "group": "d10000000ac5ec4d",
+        "order": 2,
+        "width": "6",
+        "height": "5",
+        "label": "Humedad (%) y ventilador (%)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "Esperando datos",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": "30",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1565c0",
+            "#2e7d32",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 920,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "u20000001ac5ec4d",
+        "type": "ui_template",
+        "z": "a100000001c5ec4d",
+        "group": "d100000008c5ec4d",
+        "name": "Estado y alarmas",
+        "order": 1,
+        "width": "6",
+        "height": "8",
+        "format": "<style>\n.cs{width:100%;border-collapse:collapse}.cs td{padding:3px 4px;font-size:14px;border-bottom:1px solid rgba(0,0,0,.08)}\n.cs .ok{color:#2e7d32;font-weight:bold}.cs .bad{color:#c62828;font-weight:bold}\n.cs-al{margin-top:8px;padding:6px 8px;border:1px solid #c62828;color:#c62828;font-size:14px}\n.cs-ok{margin-top:8px;padding:6px 8px;border:1px solid #2e7d32;color:#2e7d32;font-size:14px}\n</style>\n<div ng-if=\"!msg.payload\">Esperando telemetría del maestro…</div>\n<table class=\"cs\" ng-if=\"msg.payload\">\n<tr><td>Enlace ATmega328P</td><td ng-class=\"msg.payload.atmega ? 'ok' : 'bad'\">{{msg.payload.atmega ? 'en línea' : 'sin datos'}}</td></tr>\n<tr><td>Esclavo 1 · UNO R4</td><td ng-class=\"msg.payload.s1 ? 'ok' : 'bad'\">{{msg.payload.s1 ? 'en línea' : 'sin respuesta'}}</td></tr>\n<tr><td>Esclavo 2 · Mega</td><td ng-class=\"msg.payload.s2 ? 'ok' : 'bad'\">{{msg.payload.s2 ? 'en línea' : 'sin respuesta'}}</td></tr>\n<tr><td>Sensor DHT11</td><td ng-class=\"msg.payload.dht ? 'ok' : 'bad'\">{{msg.payload.dht ? 'lectura válida' : 'dato inválido'}}</td></tr>\n<tr><td>Bandeja en la cámara</td><td>{{msg.payload.bandeja ? 'sí' : 'no'}} · {{msg.payload.contador}} ingresadas</td></tr>\n<tr><td>Potenciómetro (A0)</td><td>{{msg.payload.pot}} de 1023</td></tr>\n<tr><td>Ventilador</td><td>{{msg.payload.fan}} % · modo {{msg.payload.modoFan}} · manual {{msg.payload.vman}} %</td></tr>\n<tr><td>Alarma sonora</td><td>{{msg.payload.bz ? 'sonando' : 'apagada'}} · modo {{msg.payload.modoBz}}</td></tr>\n<tr><td>Actualizado</td><td>{{msg.payload.hora}} · WiFi {{msg.payload.rssi}} dBm</td></tr>\n</table>\n<div class=\"cs-al\" ng-if=\"msg.payload && msg.payload.alarmas.length\"><b>Alarmas activas</b><div ng-repeat=\"a in msg.payload.alarmas\">• {{a}}</div></div>\n<div class=\"cs-ok\" ng-if=\"msg.payload && !msg.payload.alarmas.length\">Sin alarmas activas</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 900,
+        "y": 400,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "u50000001bc5ec4d",
+        "type": "ui_toast",
+        "z": "a100000001c5ec4d",
+        "position": "top right",
+        "displayTime": "6",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": true,
+        "className": "",
+        "topic": "",
+        "name": "Aviso emergente en el HMI",
+        "x": 920,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "l00000000dc5ec4d",
+        "type": "link out",
+        "z": "a100000001c5ec4d",
+        "name": "a Telegram",
+        "mode": "link",
+        "links": [
+            "l10000000ec5ec4d"
+        ],
+        "x": 855,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "l20000000fc5ec4d",
+        "type": "link out",
+        "z": "a100000001c5ec4d",
+        "name": "a eventos",
+        "mode": "link",
+        "links": [
+            "l300000010c5ec4d"
+        ],
+        "x": 855,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "f00000001cc5ec4d",
+        "type": "function",
+        "z": "a100000001c5ec4d",
+        "name": "Detectar alarmas",
+        "func": "// Detecta alarmas que se activan o se normalizan (comparando con la telemetría anterior)\nconst TEXTO = { 1: 'Sobretemperatura (T ≥ consigna + 3 °C)', 2: 'Humedad alta (≥ 80 %)',\n                4: 'Esclavo 1 (UNO R4) sin respuesta - nodo desconectado', 8: 'Esclavo 2 (Mega) sin respuesta - nodo desconectado',\n                16: 'Dato inválido del DHT11 - ventilación en modo seguro' };\nconst a = msg.alarm | 0;\nlet prev = context.get('prev');\nif (prev === undefined) prev = 0;\nconst nuevas = a & ~prev, fin = prev & ~a;\ncontext.set('prev', a);\nif (!nuevas && !fin) return null;\n\nconst d = global.get('planta') || {}; const s1 = d.s1 || {}, s2 = d.s2 || {};\nconst lista = m => Object.keys(TEXTO).map(Number).filter(b => m & b).map(b => '• ' + TEXTO[b]).join('\\n');\nlet t = '';\nif (nuevas) t += '⚠️ ALERTA - Cámara de secado\\n' + lista(nuevas) + '\\n';\nif (fin)    t += '✅ Normalizado:\\n' + lista(fin) + '\\n';\nconst val = v => (typeof v === 'number') ? v : '--';\nt += '\\nT: ' + val(s1.temp) + ' °C | H: ' + val(s1.hum) + ' % | Consigna: ' + val(s1.sp) + ' °C\\nVentilador: ' + val(s2.fan) + ' % | Bandeja: ' + (s2.tray ? 'sí' : 'no');\n\nconst eventos = [];\nObject.keys(TEXTO).map(Number).forEach(b => {\n    if (nuevas & b) eventos.push({ evento: { tipo: 'ALERTA', detalle: TEXTO[b] } });\n    if (fin & b)    eventos.push({ evento: { tipo: 'NORMALIZADO', detalle: TEXTO[b] } });\n});\nreturn [{ payload: t }, { payload: t.replace(/\\n/g, '<br>'), topic: nuevas ? 'ALERTA' : 'Normalizado' }, eventos];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 650,
+        "y": 520,
+        "wires": [
+            [
+                "l00000000dc5ec4d"
+            ],
+            [
+                "u50000001bc5ec4d"
+            ],
+            [
+                "l20000000fc5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "f00000001dc5ec4d",
+        "type": "function",
+        "z": "a100000001c5ec4d",
+        "name": "Procesar telemetría",
+        "func": "// Llega el JSON del ESP8266 por MQTT (secado/camara1/telemetry)\nconst d = msg.payload;\nif (typeof d !== 'object' || !d || !d.s1 || !d.s2) return null;\nd.ts = Date.now();\nglobal.set('planta', d);\n\nconst s1 = d.s1, s2 = d.s2;\nconst num = v => (typeof v === 'number' && isFinite(v)) ? v : null;\nconst TEXTO = { 1: 'Sobretemperatura (T ≥ consigna + 3 °C)', 2: 'Humedad alta (≥ 80 %)',\n                4: 'Esclavo 1 (UNO R4) sin respuesta', 8: 'Esclavo 2 (Mega) sin respuesta',\n                16: 'Dato inválido del DHT11' };\nconst alarm = d.alarm | 0;\nconst alarmas = Object.keys(TEXTO).map(Number).filter(b => alarm & b).map(b => TEXTO[b]);\n\nconst ui = {\n    atmega: !!d.atmega, s1: !!s1.online, s2: !!s2.online,\n    t: num(s1.temp), h: num(s1.hum), sp: num(s1.sp), pot: num(s1.pot), dht: s1.dht !== false,\n    bz: s1.buzzer ? 1 : 0, modoBz: s1.mode || '--',\n    bandeja: s2.tray === 1, contador: num(s2.count), fan: num(s2.fan), modoFan: s2.mode || '--', vman: num(s2.vman),\n    alarm: alarm, alarmas: alarmas, rssi: d.rssi, uptime: d.uptime,\n    hora: new Date().toLocaleTimeString('es-CO')\n};\nflow.set('ui', ui);\n\nconst T  = ui.s1 && ui.t  !== null ? { payload: ui.t }  : null;\nconst H  = ui.s1 && ui.h  !== null ? { payload: ui.h }  : null;\nconst SP = ui.s1 && ui.sp !== null ? { payload: ui.sp } : null;\nconst FAN = ui.s2 && ui.fan !== null ? { payload: ui.fan } : null;\nconst chart1 = [];\nif (T)  chart1.push({ topic: 'Temperatura', payload: ui.t });\nif (SP) chart1.push({ topic: 'Consigna', payload: ui.sp });\nconst chart2 = [];\nif (H)   chart2.push({ topic: 'Humedad (%)', payload: ui.h });\nif (FAN) chart2.push({ topic: 'Ventilador (%)', payload: ui.fan });\n\nnode.status({ fill: alarm ? 'red' : 'green', shape: 'dot',\n              text: (ui.t !== null ? ui.t + ' °C ' : '') + (ui.h !== null ? ui.h + ' % ' : '') + 'vent ' + ui.fan + ' %' + (alarm ? ' | ALARMA ' + alarm : '') });\nreturn [T, H, SP, FAN, chart1, chart2, { payload: ui }, { alarm: alarm, origen: 'telemetria' }];",
+        "outputs": 8,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 280,
+        "wires": [
+            [
+                "u000000014c5ec4d"
+            ],
+            [
+                "u000000015c5ec4d"
+            ],
+            [
+                "u000000016c5ec4d"
+            ],
+            [
+                "u000000017c5ec4d"
+            ],
+            [
+                "u100000018c5ec4d"
+            ],
+            [
+                "u100000019c5ec4d"
+            ],
+            [
+                "u20000001ac5ec4d"
+            ],
+            [
+                "f00000001cc5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "m00000001ec5ec4d",
+        "type": "mqtt in",
+        "z": "a100000001c5ec4d",
+        "name": "Telemetría (JSON)",
+        "topic": "secado/camara1/telemetry",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "b000000005c5ec4d",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 170,
+        "y": 280,
+        "wires": [
+            [
+                "f00000001dc5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "f00000001fc5ec4d",
+        "type": "function",
+        "z": "a100000001c5ec4d",
+        "name": "Estado del maestro (LWT)",
+        "func": "// secado/camara1/status: \"online\" / \"offline\" (última voluntad del ESP8266)\nconst s = String(msg.payload).trim();\nconst prev = flow.get('estadoMaestro');\nflow.set('estadoMaestro', s);\nnode.status({ fill: s === 'online' ? 'green' : 'red', shape: 'dot', text: 'maestro ' + s });\nif (prev === s || prev === undefined && s === 'online') return null;\nconst texto = s === 'online'\n    ? '✅ Cámara de secado: el maestro (ESP8266) volvió a conectarse al broker.'\n    : '⚠️ ALERTA - Cámara de secado\\nEl maestro (ESP8266) perdió la conexión con el broker MQTT (última voluntad).';\nreturn [{ payload: texto }, { payload: texto.replace(/\\n/g, '<br>'), topic: s === 'online' ? 'Normalizado' : 'ALERTA' },\n        { evento: { tipo: s === 'online' ? 'NORMALIZADO' : 'ALERTA', detalle: 'Maestro MQTT ' + s } }];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 600,
+        "wires": [
+            [
+                "l00000000dc5ec4d"
+            ],
+            [
+                "u50000001bc5ec4d"
+            ],
+            [
+                "l20000000fc5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "m000000020c5ec4d",
+        "type": "mqtt in",
+        "z": "a100000001c5ec4d",
+        "name": "Estado del maestro",
+        "topic": "secado/camara1/status",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "b000000005c5ec4d",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 170,
+        "y": 600,
+        "wires": [
+            [
+                "f00000001fc5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "f000000021c5ec4d",
+        "type": "function",
+        "z": "a100000001c5ec4d",
+        "name": "Vigilante de comunicación",
+        "func": "// Cada 5 s: si no llega telemetría en 15 s, se avisa (pérdida de comunicación)\nconst p = global.get('planta');\nconst sinDatos = !p || (Date.now() - p.ts) > 15000;\nconst avisado = context.get('avisado') || false;\nif (sinDatos && !avisado) {\n    context.set('avisado', true);\n    node.status({ fill: 'red', shape: 'ring', text: 'sin telemetría' });\n    const t = '⚠️ ALERTA - Cámara de secado\\nNo llegan datos de la planta hace más de 15 s (pérdida de comunicación con el maestro o el WiFi).';\n    return [{ payload: t }, { payload: t.replace(/\\n/g, '<br>'), topic: 'ALERTA' },\n            { evento: { tipo: 'ALERTA', detalle: 'Sin telemetría por más de 15 s' } }];\n}\nif (!sinDatos && avisado) {\n    context.set('avisado', false);\n    node.status({ fill: 'green', shape: 'dot', text: 'telemetría ok' });\n    const t = '✅ Cámara de secado: la telemetría se restableció.';\n    return [{ payload: t }, { payload: t, topic: 'Normalizado' }, { evento: { tipo: 'NORMALIZADO', detalle: 'Telemetría restablecida' } }];\n}\nif (!sinDatos) node.status({ fill: 'green', shape: 'dot', text: 'telemetría ok' });\nreturn null;",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 660,
+        "wires": [
+            [
+                "l00000000dc5ec4d"
+            ],
+            [
+                "u50000001bc5ec4d"
+            ],
+            [
+                "l20000000fc5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "i000000022c5ec4d",
+        "type": "inject",
+        "z": "a100000001c5ec4d",
+        "name": "cada 5 s",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "10",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 180,
+        "y": 660,
+        "wires": [
+            [
+                "f000000021c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "f000000023c5ec4d",
+        "type": "function",
+        "z": "a100000001c5ec4d",
+        "name": "Confirmación de comandos",
+        "func": "// Confirmaciones de comandos (secado/camara1/ack)\nconst a = msg.payload || {};\nnode.status({ fill: 'blue', shape: 'dot', text: 'confirmado ' + a.cmd + ' = ' + a.value });\nreturn { evento: { tipo: 'COMANDO', detalle: 'Confirmado ' + a.cmd + ' = ' + a.value + ' (' + a.mode + ')' } };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 720,
+        "wires": [
+            [
+                "l20000000fc5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "m000000024c5ec4d",
+        "type": "mqtt in",
+        "z": "a100000001c5ec4d",
+        "name": "Confirmaciones",
+        "topic": "secado/camara1/ack",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "b000000005c5ec4d",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 720,
+        "wires": [
+            [
+                "f000000023c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "m100000025c5ec4d",
+        "type": "mqtt out",
+        "z": "a100000001c5ec4d",
+        "name": "Comandos al ESP8266",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "b000000005c5ec4d",
+        "x": 620,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "u400000026c5ec4d",
+        "type": "ui_text",
+        "z": "a100000001c5ec4d",
+        "group": "d100000009c5ec4d",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "name": "Alarma sonora (buzzer)",
+        "label": "Alarma sonora (buzzer)",
+        "format": "",
+        "layout": "row-left",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 380,
+        "y": 780,
+        "wires": []
+    },
+    {
+        "id": "u300000027c5ec4d",
+        "type": "ui_button",
+        "z": "a100000001c5ec4d",
+        "name": "AUTO",
+        "group": "d100000009c5ec4d",
+        "order": 2,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "label": "AUTO",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "AUTO",
+        "payloadType": "str",
+        "topic": "secado/camara1/cmd/s1",
+        "topicType": "str",
+        "x": 380,
+        "y": 820,
+        "wires": [
+            [
+                "m100000025c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "u300000028c5ec4d",
+        "type": "ui_button",
+        "z": "a100000001c5ec4d",
+        "name": "ON",
+        "group": "d100000009c5ec4d",
+        "order": 3,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "label": "ON",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "ON",
+        "payloadType": "str",
+        "topic": "secado/camara1/cmd/s1",
+        "topicType": "str",
+        "x": 380,
+        "y": 860,
+        "wires": [
+            [
+                "m100000025c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "u300000029c5ec4d",
+        "type": "ui_button",
+        "z": "a100000001c5ec4d",
+        "name": "OFF",
+        "group": "d100000009c5ec4d",
+        "order": 4,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "label": "OFF",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "OFF",
+        "payloadType": "str",
+        "topic": "secado/camara1/cmd/s1",
+        "topicType": "str",
+        "x": 380,
+        "y": 900,
+        "wires": [
+            [
+                "m100000025c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "u40000002ac5ec4d",
+        "type": "ui_text",
+        "z": "a100000001c5ec4d",
+        "group": "d100000009c5ec4d",
+        "order": 5,
+        "width": "6",
+        "height": "1",
+        "name": "Ventilador de extracción",
+        "label": "Ventilador de extracción",
+        "format": "",
+        "layout": "row-left",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 380,
+        "y": 940,
+        "wires": []
+    },
+    {
+        "id": "u30000002bc5ec4d",
+        "type": "ui_button",
+        "z": "a100000001c5ec4d",
+        "name": "AUTO",
+        "group": "d100000009c5ec4d",
+        "order": 6,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "label": "AUTO",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "AUTO",
+        "payloadType": "str",
+        "topic": "secado/camara1/cmd/s2",
+        "topicType": "str",
+        "x": 380,
+        "y": 980,
+        "wires": [
+            [
+                "m100000025c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "u30000002cc5ec4d",
+        "type": "ui_button",
+        "z": "a100000001c5ec4d",
+        "name": "ON",
+        "group": "d100000009c5ec4d",
+        "order": 7,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "label": "ON",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "ON",
+        "payloadType": "str",
+        "topic": "secado/camara1/cmd/s2",
+        "topicType": "str",
+        "x": 380,
+        "y": 1020,
+        "wires": [
+            [
+                "m100000025c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "u30000002dc5ec4d",
+        "type": "ui_button",
+        "z": "a100000001c5ec4d",
+        "name": "OFF",
+        "group": "d100000009c5ec4d",
+        "order": 8,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "label": "OFF",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "OFF",
+        "payloadType": "str",
+        "topic": "secado/camara1/cmd/s2",
+        "topicType": "str",
+        "x": 380,
+        "y": 1060,
+        "wires": [
+            [
+                "m100000025c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "u60000002ec5ec4d",
+        "type": "ui_slider",
+        "z": "a100000001c5ec4d",
+        "name": "Velocidad manual",
+        "label": "Velocidad en modo ON (%)",
+        "tooltip": "",
+        "group": "d100000009c5ec4d",
+        "order": 9,
+        "width": "6",
+        "height": "1",
+        "passthru": false,
+        "outs": "end",
+        "topic": "secado/camara1/cmd/vel",
+        "topicType": "str",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "className": "",
+        "x": 380,
+        "y": 1100,
+        "wires": [
+            [
+                "m100000025c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "c00000002fc5ec4d",
+        "type": "comment",
+        "z": "a200000002c5ec4d",
+        "name": "Historial en C:/SECADO_DATOS · reporte en http://localhost:1880/reporte",
+        "info": "historial_AAAA-MM-DD.csv: una fila cada 5 s. eventos_AAAA-MM-DD.csv: alertas, normalizaciones y comandos confirmados.",
+        "x": 330,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "f000000030c5ec4d",
+        "type": "function",
+        "z": "a200000002c5ec4d",
+        "name": "Guardar fila en el historial (CSV)",
+        "func": "const pad = n => String(n).padStart(2, '0');\nconst ymd = x => x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());\nconst hms = x => pad(x.getHours()) + ':' + pad(x.getMinutes()) + ':' + pad(x.getSeconds());\nconst dec = v => (typeof v === 'number' && isFinite(v)) ? String(v).replace('.', ',') : '';\n// Cada 5 s guarda una fila del proceso en C:/SECADO_DATOS/historial_AAAA-MM-DD.csv\nconst d = global.get('planta');\nconst cfg = global.get('cfg') || {};\nif (!d || Date.now() - d.ts > 10000) { node.status({ fill: 'yellow', shape: 'ring', text: 'sin datos recientes: no se guarda' }); return null; }\nconst dir = cfg.dataDir || 'C:/SECADO_DATOS';\nconst ahora = new Date();\nconst archivo = dir + '/historial_' + ymd(ahora) + '.csv';\nconst s1 = d.s1 || {}, s2 = d.s2 || {};\ntry {\n    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });\n    if (!fs.existsSync(archivo)) fs.writeFileSync(archivo,\n        'fecha_hora;temperatura_C;humedad_pct;consigna_C;potenciometro;bandeja;contador_bandejas;ventilador_pct;buzzer;modo_ventilador;modo_buzzer;alarmas;esclavo1;esclavo2\\n');\n    const fila = [ymd(ahora) + ' ' + hms(ahora),\n        s1.online ? dec(s1.temp) : '', s1.online ? dec(s1.hum) : '', s1.online ? dec(s1.sp) : '', s1.online ? s1.pot : '',\n        s2.online ? (s2.tray ? 1 : 0) : '', s2.online ? s2.count : '', dec(s2.fan), s1.buzzer ? 1 : 0,\n        s2.mode || '', s1.mode || '', d.alarm | 0, s1.online ? 1 : 0, s2.online ? 1 : 0].join(';');\n    fs.appendFileSync(archivo, fila + '\\n');\n    const n = (context.get('n') || 0) + 1; context.set('n', n);\n    node.status({ fill: 'green', shape: 'dot', text: n + ' filas guardadas en ' + archivo.split('/').pop() });\n} catch (e) { node.status({ fill: 'red', shape: 'dot', text: 'error: ' + e.message }); node.error(e.message, msg); }\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            }
+        ],
+        "x": 470,
+        "y": 100,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "i000000031c5ec4d",
+        "type": "inject",
+        "z": "a200000002c5ec4d",
+        "name": "cada 5 s",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "6",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 180,
+        "y": 100,
+        "wires": [
+            [
+                "f000000030c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "u200000032c5ec4d",
+        "type": "ui_template",
+        "z": "a200000002c5ec4d",
+        "group": "d10000000cc5ec4d",
+        "name": "Eventos recientes",
+        "order": 1,
+        "width": "6",
+        "height": "6",
+        "format": "<div ng-if=\"!msg.payload || !msg.payload.length\">Sin eventos todavía.</div>\n<table style=\"width:100%;border-collapse:collapse;font-size:13px\" ng-if=\"msg.payload.length\">\n<tr ng-repeat=\"e in msg.payload\"><td style=\"padding:2px 4px;white-space:nowrap\">{{e.hora}}</td>\n<td style=\"padding:2px 4px;font-weight:bold\" ng-style=\"{color: e.tipo=='ALERTA' ? '#c62828' : (e.tipo=='NORMALIZADO' ? '#2e7d32' : '#1565c0')}\">{{e.tipo}}</td>\n<td style=\"padding:2px 4px\">{{e.detalle}}</td></tr></table>",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 780,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "f000000033c5ec4d",
+        "type": "function",
+        "z": "a200000002c5ec4d",
+        "name": "Guardar evento (CSV)",
+        "func": "const pad = n => String(n).padStart(2, '0');\nconst ymd = x => x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());\nconst hms = x => pad(x.getHours()) + ':' + pad(x.getMinutes()) + ':' + pad(x.getSeconds());\nconst dec = v => (typeof v === 'number' && isFinite(v)) ? String(v).replace('.', ',') : '';\n// Guarda alertas, normalizaciones y comandos en C:/SECADO_DATOS/eventos_AAAA-MM-DD.csv\nconst e = msg.evento; if (!e) return null;\nconst cfg = global.get('cfg') || {};\nconst dir = cfg.dataDir || 'C:/SECADO_DATOS';\nconst ahora = new Date();\nconst archivo = dir + '/eventos_' + ymd(ahora) + '.csv';\ntry {\n    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });\n    if (!fs.existsSync(archivo)) fs.writeFileSync(archivo, 'fecha_hora;tipo;detalle\\n');\n    fs.appendFileSync(archivo, ymd(ahora) + ' ' + hms(ahora) + ';' + e.tipo + ';' + String(e.detalle).replace(/;/g, ',') + '\\n');\n} catch (err) { node.error(err.message, msg); }\nconst lista = flow.get('ultimosEventos') || [];\nlista.unshift({ hora: hms(ahora), tipo: e.tipo, detalle: e.detalle });\nflow.set('ultimosEventos', lista.slice(0, 8));\nnode.status({ fill: e.tipo === 'ALERTA' ? 'red' : 'green', shape: 'dot', text: e.tipo + ': ' + e.detalle });\nreturn { payload: lista.slice(0, 8) };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            }
+        ],
+        "x": 470,
+        "y": 180,
+        "wires": [
+            [
+                "u200000032c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "l300000010c5ec4d",
+        "type": "link in",
+        "z": "a200000002c5ec4d",
+        "name": "eventos",
+        "links": [
+            "l20000000fc5ec4d"
+        ],
+        "x": 205,
+        "y": 180,
+        "wires": [
+            [
+                "f000000033c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "u200000034c5ec4d",
+        "type": "ui_template",
+        "z": "a200000002c5ec4d",
+        "group": "d10000000bc5ec4d",
+        "name": "Resumen del día",
+        "order": 1,
+        "width": "6",
+        "height": "6",
+        "format": "<style>.cr td{padding:3px 4px;font-size:14px;border-bottom:1px solid rgba(0,0,0,.08)}</style>\n<div ng-if=\"!msg.payload.hay\">Aún no hay datos guardados hoy ({{msg.payload.fecha}}).</div>\n<table class=\"cr\" style=\"width:100%;border-collapse:collapse\" ng-if=\"msg.payload.hay\">\n<tr><td>Periodo</td><td>{{msg.payload.desde}} a {{msg.payload.hasta}} · {{msg.payload.muestras}} muestras</td></tr>\n<tr><td>Temperatura</td><td>mín {{msg.payload.tMin}} · prom {{msg.payload.tProm}} · máx {{msg.payload.tMax}} °C</td></tr>\n<tr><td>Humedad</td><td>mín {{msg.payload.hMin}} · prom {{msg.payload.hProm}} · máx {{msg.payload.hMax}} %</td></tr>\n<tr><td>Consigna promedio</td><td>{{msg.payload.spProm}} °C</td></tr>\n<tr><td>Ventilador</td><td>{{msg.payload.fanProm}} % prom · en marcha {{msg.payload.pctVent}} % del tiempo</td></tr>\n<tr><td>Bandejas · alertas</td><td>{{msg.payload.bandejas}} bandejas · {{msg.payload.alertas}} alertas</td></tr>\n</table>\n<p style=\"margin-top:10px\"><a href=\"/reporte\" target=\"_blank\" class=\"md-button md-raised\">Abrir reporte con gráfico</a>\n<a href=\"/historial.csv\" target=\"_blank\" class=\"md-button\">Descargar CSV</a></p>",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 780,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "f000000035c5ec4d",
+        "type": "function",
+        "z": "a200000002c5ec4d",
+        "name": "Resumen del día",
+        "func": "const pad = n => String(n).padStart(2, '0');\nconst ymd = x => x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());\nconst hms = x => pad(x.getHours()) + ':' + pad(x.getMinutes()) + ':' + pad(x.getSeconds());\nconst dec = v => (typeof v === 'number' && isFinite(v)) ? String(v).replace('.', ',') : '';\nfunction leerHistorial(dir, fecha) {\n    const archivo = dir + '/historial_' + fecha + '.csv';\n    if (!fs.existsSync(archivo)) return null;\n    const filas = fs.readFileSync(archivo, 'utf8').split(/\\r?\\n/).filter(l => l && !l.startsWith('fecha_hora'));\n    const n = v => v === '' || v === undefined ? null : Number(String(v).replace(',', '.'));\n    return filas.map(l => { const c = l.split(';');\n        return { fh: c[0], t: n(c[1]), h: n(c[2]), sp: n(c[3]), pot: n(c[4]), bandeja: n(c[5]), cnt: n(c[6]),\n                 fan: n(c[7]), bz: n(c[8]), modoFan: c[9], modoBz: c[10], alarm: n(c[11]) || 0, s1: n(c[12]), s2: n(c[13]) }; });\n}\nfunction leerEventos(dir, fecha) {\n    const archivo = dir + '/eventos_' + fecha + '.csv';\n    if (!fs.existsSync(archivo)) return [];\n    return fs.readFileSync(archivo, 'utf8').split(/\\r?\\n/).filter(l => l && !l.startsWith('fecha_hora'))\n        .map(l => { const c = l.split(';'); return { fh: c[0], tipo: c[1], detalle: c.slice(2).join(';') }; });\n}\nfunction estadisticas(f) {\n    const est = k => { const v = f.map(r => r[k]).filter(x => x !== null && isFinite(x));\n        if (!v.length) return null;\n        return { min: Math.min(...v), max: Math.max(...v), prom: v.reduce((a, b) => a + b, 0) / v.length }; };\n    const conFan = f.filter(r => r.fan > 0).length;\n    const conAl = f.filter(r => r.alarm > 0).length;\n    const cnts = f.map(r => r.cnt).filter(x => x !== null);\n    return { muestras: f.length, desde: f.length ? f[0].fh.slice(11) : '--', hasta: f.length ? f[f.length - 1].fh.slice(11) : '--',\n             t: est('t'), h: est('h'), sp: est('sp'), fan: est('fan'),\n             pctVent: f.length ? 100 * conFan / f.length : 0, pctAlarma: f.length ? 100 * conAl / f.length : 0,\n             bandejasTotal: cnts.length ? Math.max(...cnts) : 0,\n             sinS1: f.filter(r => r.s1 === 0).length, sinS2: f.filter(r => r.s2 === 0).length };\n}\nconst fmt = (x, k = 1) => x === null || x === undefined ? '--' : Number(x).toFixed(k).replace('.', ',');\n// Cada 30 s: resumen del día para el HMI y para el comando /reporte de Telegram\nconst cfg = global.get('cfg') || {};\nconst dir = cfg.dataDir || 'C:/SECADO_DATOS';\nconst fecha = ymd(new Date());\nlet r;\ntry { const f = leerHistorial(dir, fecha); r = f ? estadisticas(f) : null; } catch (e) { node.error(e.message); return null; }\nconst ev = (() => { try { return leerEventos(dir, fecha); } catch (e) { return []; } })();\nconst res = { fecha: fecha, hay: !!r && r.muestras > 0, alertas: ev.filter(e => e.tipo === 'ALERTA').length };\nif (res.hay) {\n    Object.assign(res, {\n        muestras: r.muestras, desde: r.desde, hasta: r.hasta,\n        tProm: fmt(r.t && r.t.prom), tMin: fmt(r.t && r.t.min), tMax: fmt(r.t && r.t.max),\n        hProm: fmt(r.h && r.h.prom), hMin: fmt(r.h && r.h.min), hMax: fmt(r.h && r.h.max),\n        spProm: fmt(r.sp && r.sp.prom), fanProm: fmt(r.fan && r.fan.prom, 0),\n        pctVent: fmt(r.pctVent, 0), pctAlarma: fmt(r.pctAlarma, 0), bandejas: r.bandejasTotal\n    });\n}\nglobal.set('resumen', res);\nnode.status({ fill: 'green', shape: 'dot', text: res.hay ? res.muestras + ' muestras hoy' : 'sin datos hoy' });\nreturn { payload: res };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            }
+        ],
+        "x": 470,
+        "y": 260,
+        "wires": [
+            [
+                "u200000034c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "i000000036c5ec4d",
+        "type": "inject",
+        "z": "a200000002c5ec4d",
+        "name": "cada 30 s",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "30",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "8",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 180,
+        "y": 260,
+        "wires": [
+            [
+                "f000000035c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "h000000037c5ec4d",
+        "type": "http response",
+        "z": "a200000002c5ec4d",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 690,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "f000000038c5ec4d",
+        "type": "function",
+        "z": "a200000002c5ec4d",
+        "name": "Generar reporte HTML",
+        "func": "const pad = n => String(n).padStart(2, '0');\nconst ymd = x => x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());\nconst hms = x => pad(x.getHours()) + ':' + pad(x.getMinutes()) + ':' + pad(x.getSeconds());\nconst dec = v => (typeof v === 'number' && isFinite(v)) ? String(v).replace('.', ',') : '';\nfunction leerHistorial(dir, fecha) {\n    const archivo = dir + '/historial_' + fecha + '.csv';\n    if (!fs.existsSync(archivo)) return null;\n    const filas = fs.readFileSync(archivo, 'utf8').split(/\\r?\\n/).filter(l => l && !l.startsWith('fecha_hora'));\n    const n = v => v === '' || v === undefined ? null : Number(String(v).replace(',', '.'));\n    return filas.map(l => { const c = l.split(';');\n        return { fh: c[0], t: n(c[1]), h: n(c[2]), sp: n(c[3]), pot: n(c[4]), bandeja: n(c[5]), cnt: n(c[6]),\n                 fan: n(c[7]), bz: n(c[8]), modoFan: c[9], modoBz: c[10], alarm: n(c[11]) || 0, s1: n(c[12]), s2: n(c[13]) }; });\n}\nfunction leerEventos(dir, fecha) {\n    const archivo = dir + '/eventos_' + fecha + '.csv';\n    if (!fs.existsSync(archivo)) return [];\n    return fs.readFileSync(archivo, 'utf8').split(/\\r?\\n/).filter(l => l && !l.startsWith('fecha_hora'))\n        .map(l => { const c = l.split(';'); return { fh: c[0], tipo: c[1], detalle: c.slice(2).join(';') }; });\n}\nfunction estadisticas(f) {\n    const est = k => { const v = f.map(r => r[k]).filter(x => x !== null && isFinite(x));\n        if (!v.length) return null;\n        return { min: Math.min(...v), max: Math.max(...v), prom: v.reduce((a, b) => a + b, 0) / v.length }; };\n    const conFan = f.filter(r => r.fan > 0).length;\n    const conAl = f.filter(r => r.alarm > 0).length;\n    const cnts = f.map(r => r.cnt).filter(x => x !== null);\n    return { muestras: f.length, desde: f.length ? f[0].fh.slice(11) : '--', hasta: f.length ? f[f.length - 1].fh.slice(11) : '--',\n             t: est('t'), h: est('h'), sp: est('sp'), fan: est('fan'),\n             pctVent: f.length ? 100 * conFan / f.length : 0, pctAlarma: f.length ? 100 * conAl / f.length : 0,\n             bandejasTotal: cnts.length ? Math.max(...cnts) : 0,\n             sinS1: f.filter(r => r.s1 === 0).length, sinS2: f.filter(r => r.s2 === 0).length };\n}\nconst fmt = (x, k = 1) => x === null || x === undefined ? '--' : Number(x).toFixed(k).replace('.', ',');\n// GET /reporte?fecha=AAAA-MM-DD  -> reporte HTML con texto y gráfico (lee el CSV del día)\nconst cfg = global.get('cfg') || {};\nconst dir = cfg.dataDir || 'C:/SECADO_DATOS';\nconst q = (msg.req && msg.req.query) || {};\nconst fecha = /^\\d{4}-\\d{2}-\\d{2}$/.test(q.fecha || '') ? q.fecha : ymd(new Date());\nlet f, ev;\ntry { f = leerHistorial(dir, fecha); ev = leerEventos(dir, fecha); }\ncatch (e) { msg.statusCode = 500; msg.payload = 'Error leyendo el historial: ' + e.message; return msg; }\nmsg.headers = { 'Content-Type': 'text/html; charset=utf-8' };\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst cab = '<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Reporte ' + fecha + '</title>' +\n  '<style>body{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#000;max-width:980px;margin:24px auto;padding:0 16px}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}' +\n  'table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #000;padding:4px 8px;text-align:left}th{background:#d9d9d9}p{margin:4px 0}svg{width:100%;height:auto;border:1px solid #000}' +\n  '.btn{display:inline-block;margin:8px 8px 0 0;padding:6px 12px;border:1px solid #000;color:#000;text-decoration:none}@media print{.btn{display:none}}</style></head><body>';\nif (!f || !f.length) {\n    msg.payload = cab + '<h1>Reporte de la cámara de secado</h1><p>No hay datos guardados para el ' + fecha + ' en ' + esc(dir) + '.</p>' +\n      '<p>El historial se crea cuando Node-RED recibe telemetría de la planta.</p></body></html>';\n    return msg;\n}\nconst r = estadisticas(f);\n// ----- gráfico SVG (muestreo para no pasar de ~600 puntos) -----\nconst W = 900, Hh = 300, L = 46, R = 46, T = 16, B = 34;\nconst paso = Math.max(1, Math.ceil(f.length / 600));\nconst pts = f.filter((x, i) => i % paso === 0);\nconst X = i => L + (W - L - R) * (pts.length > 1 ? i / (pts.length - 1) : 0);\nconst tVals = pts.flatMap(p => [p.t, p.sp]).filter(v => v !== null);\nlet tMin = Math.floor(Math.min(...tVals, 20) - 1), tMax = Math.ceil(Math.max(...tVals, 30) + 1);\nconst Yt = v => T + (Hh - T - B) * (1 - (v - tMin) / (tMax - tMin));\nconst Yp = v => T + (Hh - T - B) * (1 - v / 100);\nconst linea = (k, Y, color, dash) => { let dpath = '', pen = false;\n    pts.forEach((p, i) => { if (p[k] === null) { pen = false; return; } dpath += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(p[k]).toFixed(1); pen = true; });\n    return '<path d=\"' + dpath + '\" fill=\"none\" stroke=\"' + color + '\" stroke-width=\"1.6\"' + (dash ? ' stroke-dasharray=\"6 4\"' : '') + '/>'; };\nlet ejes = '';\nfor (let i = 0; i <= 5; i++) { const v = tMin + (tMax - tMin) * i / 5, y = Yt(v);\n    ejes += '<line x1=\"' + L + '\" x2=\"' + (W - R) + '\" y1=\"' + y.toFixed(1) + '\" y2=\"' + y.toFixed(1) + '\" stroke=\"#ddd\"/>' +\n            '<text x=\"' + (L - 6) + '\" y=\"' + (y + 4).toFixed(1) + '\" text-anchor=\"end\" font-size=\"11\">' + v.toFixed(1) + '</text>' +\n            '<text x=\"' + (W - R + 6) + '\" y=\"' + (y + 4).toFixed(1) + '\" font-size=\"11\">' + (100 * i / 5) + '</text>'; }\nconst nx = Math.min(6, pts.length);\nfor (let i = 0; i < nx; i++) { const k = Math.round((pts.length - 1) * i / Math.max(1, nx - 1));\n    ejes += '<text x=\"' + X(k).toFixed(1) + '\" y=\"' + (Hh - 12) + '\" text-anchor=\"middle\" font-size=\"11\">' + pts[k].fh.slice(11, 16) + '</text>'; }\nejes += '<text x=\"10\" y=\"12\" font-size=\"11\">°C</text><text x=\"' + (W - 20) + '\" y=\"12\" font-size=\"11\">%</text>';\nconst svg = '<svg viewBox=\"0 0 ' + W + ' ' + Hh + '\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"' + W + '\" height=\"' + Hh + '\" fill=\"#fff\"/>' + ejes +\n    linea('t', Yt, '#c62828') + linea('sp', Yt, '#000000', true) + linea('h', Yp, '#1565c0') + linea('fan', Yp, '#2e7d32') + '</svg>' +\n    '<p style=\"font-size:12px\">Rojo: temperatura (°C) · Negro discontinuo: consigna (°C) · Azul: humedad (%) · Verde: ventilador (%). Eje izquierdo en °C, eje derecho en %.</p>';\nconst fila = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';\nconst est = (o, k = 1, u = '') => o ? fmt(o.min, k) + ' / ' + fmt(o.prom, k) + ' / ' + fmt(o.max, k) + u : '--';\nconst alertas = ev.filter(e => e.tipo === 'ALERTA');\nlet html = cab + '<h1>Reporte de la cámara de secado de alimentos</h1><p>Fecha: <b>' + fecha + '</b> · Periodo: ' + r.desde + ' a ' + r.hasta +\n  ' · Muestras: ' + r.muestras + ' (una cada 5 s)</p>' +\n  '<a class=\"btn\" href=\"historial.csv?fecha=' + fecha + '\">Descargar historial CSV</a><a class=\"btn\" href=\"javascript:window.print()\">Imprimir</a>' +\n  '<h2>1. Resumen</h2><table><tr><th>Variable</th><th>Mínimo / promedio / máximo</th></tr>' +\n  fila('Temperatura de la cámara', est(r.t, 1, ' °C')) + fila('Humedad relativa', est(r.h, 1, ' %')) +\n  fila('Consigna de temperatura', est(r.sp, 1, ' °C')) + fila('Velocidad del ventilador', est(r.fan, 0, ' %')) + '</table>' +\n  '<p>El ventilador estuvo en marcha el ' + fmt(r.pctVent, 0) + ' % del tiempo registrado. Hubo alguna alarma activa el ' + fmt(r.pctAlarma, 0) +\n  ' % del tiempo. Bandejas ingresadas (contador del esclavo 2): ' + r.bandejasTotal + '. Muestras sin respuesta del esclavo 1: ' + r.sinS1 +\n  '; del esclavo 2: ' + r.sinS2 + '. Alertas registradas: ' + alertas.length + '.</p>' +\n  '<h2>2. Gráfico del proceso</h2>' + svg +\n  '<h2>3. Eventos del día</h2>';\nif (ev.length) {\n    html += '<table><tr><th>Hora</th><th>Tipo</th><th>Detalle</th></tr>' +\n        ev.slice(-60).map(e => '<tr><td>' + esc(e.fh.slice(11)) + '</td><td>' + esc(e.tipo) + '</td><td>' + esc(e.detalle) + '</td></tr>').join('') + '</table>';\n} else html += '<p>No se registraron eventos.</p>';\nhtml += '<p style=\"margin-top:18px;font-size:12px\">Archivo: ' + esc(dir) + '/historial_' + fecha + '.csv · Generado por Node-RED el ' + new Date().toLocaleString('es-CO') + '</p></body></html>';\nmsg.payload = html;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            }
+        ],
+        "x": 470,
+        "y": 340,
+        "wires": [
+            [
+                "h000000037c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "h100000039c5ec4d",
+        "type": "http in",
+        "z": "a200000002c5ec4d",
+        "name": "",
+        "url": "/reporte",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 200,
+        "y": 340,
+        "wires": [
+            [
+                "f000000038c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "h20000003ac5ec4d",
+        "type": "http response",
+        "z": "a200000002c5ec4d",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 690,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "f00000003bc5ec4d",
+        "type": "function",
+        "z": "a200000002c5ec4d",
+        "name": "Descargar historial",
+        "func": "const pad = n => String(n).padStart(2, '0');\nconst ymd = x => x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());\nconst hms = x => pad(x.getHours()) + ':' + pad(x.getMinutes()) + ':' + pad(x.getSeconds());\nconst dec = v => (typeof v === 'number' && isFinite(v)) ? String(v).replace('.', ',') : '';\n// GET /historial.csv?fecha=AAAA-MM-DD -> descarga el archivo del día\nconst cfg = global.get('cfg') || {};\nconst dir = cfg.dataDir || 'C:/SECADO_DATOS';\nconst q = (msg.req && msg.req.query) || {};\nconst fecha = /^\\d{4}-\\d{2}-\\d{2}$/.test(q.fecha || '') ? q.fecha : ymd(new Date());\nconst archivo = dir + '/historial_' + fecha + '.csv';\nif (!fs.existsSync(archivo)) { msg.statusCode = 404; msg.payload = 'No existe ' + archivo; return msg; }\nmsg.headers = { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename=\"historial_' + fecha + '.csv\"' };\nmsg.payload = '\\ufeff' + fs.readFileSync(archivo, 'utf8');\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            }
+        ],
+        "x": 470,
+        "y": 400,
+        "wires": [
+            [
+                "h20000003ac5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "h30000003cc5ec4d",
+        "type": "http in",
+        "z": "a200000002c5ec4d",
+        "name": "",
+        "url": "/historial.csv",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 210,
+        "y": 400,
+        "wires": [
+            [
+                "f00000003bc5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "c00000003dc5ec4d",
+        "type": "comment",
+        "z": "a300000003c5ec4d",
+        "name": "Telegram: pega el token en \"Configuración general\" (pestaña 1) y envía /start a tu bot",
+        "info": "Crea el bot con @BotFather. El chat que envíe /start queda registrado para recibir las alertas.",
+        "x": 400,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "g00000003ec5ec4d",
+        "type": "debug",
+        "z": "a300000003c5ec4d",
+        "name": "respuesta envío",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 900,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "h40000003fc5ec4d",
+        "type": "http request",
+        "z": "a300000003c5ec4d",
+        "name": "API Telegram (enviar)",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 690,
+        "y": 120,
+        "wires": [
+            [
+                "g00000003ec5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "f000000040c5ec4d",
+        "type": "function",
+        "z": "a300000003c5ec4d",
+        "name": "Preparar mensaje",
+        "func": "// Prepara la llamada a la API de Telegram: sendMessage\nconst cfg = global.get('cfg') || {};\nconst token = cfg.tgToken || '';\nconst chat = msg.chatId || cfg.tgChat;\nif (token.indexOf(':') < 0) { node.status({ fill: 'yellow', shape: 'ring', text: 'falta el token en Configuración' }); return null; }\nif (!chat) { node.status({ fill: 'yellow', shape: 'ring', text: 'envía /start al bot para registrar el chat' }); return null; }\nmsg.url = 'https://api.telegram.org/bot' + token + '/sendMessage';\nmsg.method = 'POST';\nmsg.headers = { 'Content-Type': 'application/json' };\nmsg.payload = { chat_id: chat, text: String(msg.payload) };\nnode.status({ fill: 'green', shape: 'dot', text: 'enviado a ' + chat + ' ' + new Date().toLocaleTimeString('es-CO') });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 120,
+        "wires": [
+            [
+                "h40000003fc5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "l10000000ec5ec4d",
+        "type": "link in",
+        "z": "a300000003c5ec4d",
+        "name": "alertas",
+        "links": [
+            "l00000000dc5ec4d"
+        ],
+        "x": 215,
+        "y": 120,
+        "wires": [
+            [
+                "f000000040c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "f000000041c5ec4d",
+        "type": "function",
+        "z": "a300000003c5ec4d",
+        "name": "Atender comandos",
+        "func": "// Atiende /start, /estado, /reporte y /ayuda\nconst r = msg.payload;\nflow.set('tgOcupado', 0);                     // libera la consulta para el siguiente ciclo\nif (!r || r.ok !== true || !Array.isArray(r.result)) { node.status({ fill: 'red', shape: 'dot', text: 'respuesta inválida de Telegram' }); return null; }\nconst cfg = global.get('cfg') || {};\nconst p = global.get('planta') || {}; const s1 = p.s1 || {}, s2 = p.s2 || {};\nconst fresco = p.ts && Date.now() - p.ts < 15000;\nconst v = x => typeof x === 'number' ? String(x).replace('.', ',') : '--';\nconst AYUDA = 'Comandos disponibles:\\n/estado - estado actual de la cámara\\n/reporte - resumen del día\\n/ayuda - esta ayuda';\nconst salida = [];\nfor (const u of r.result) {\n    flow.set('tgOffset', u.update_id + 1);\n    const m = u.message; if (!m || !m.text) continue;\n    const chat = m.chat.id;\n    const cmd = m.text.trim().split(/[\\s@]/)[0].toLowerCase();\n    let t;\n    if (cmd === '/start') {\n        cfg.tgChat = chat; global.set('cfg', cfg);\n        t = 'Hola ' + (m.from && m.from.first_name || '') + '. Este chat quedó registrado para recibir las alertas de la cámara de secado.\\n\\n' + AYUDA;\n    } else if (cmd === '/estado') {\n        t = !fresco ? 'No hay datos recientes de la planta (más de 15 s sin telemetría).' :\n            'Estado de la cámara de secado\\n' +\n            'Temperatura: ' + v(s1.temp) + ' °C (consigna ' + v(s1.sp) + ' °C)\\n' +\n            'Humedad: ' + v(s1.hum) + ' %\\n' +\n            'Bandeja: ' + (s2.tray ? 'sí' : 'no') + ' · bandejas ingresadas: ' + v(s2.count) + '\\n' +\n            'Ventilador: ' + v(s2.fan) + ' % (' + (s2.mode || '--') + ')\\n' +\n            'Alarma sonora: ' + (s1.buzzer ? 'sonando' : 'apagada') + ' (' + (s1.mode || '--') + ')\\n' +\n            'Esclavo 1: ' + (s1.online ? 'en línea' : 'SIN RESPUESTA') + ' · Esclavo 2: ' + (s2.online ? 'en línea' : 'SIN RESPUESTA') + '\\n' +\n            'Alarmas activas: ' + ((p.alarm | 0) ? p.alarm : 'ninguna');\n    } else if (cmd === '/reporte') {\n        const s = global.get('resumen');\n        t = !s || !s.hay ? 'Aún no hay datos guardados hoy.' :\n            'Reporte del ' + s.fecha + ' (' + s.desde + ' a ' + s.hasta + ', ' + s.muestras + ' muestras)\\n' +\n            'Temperatura: mín ' + s.tMin + ' / prom ' + s.tProm + ' / máx ' + s.tMax + ' °C\\n' +\n            'Humedad: mín ' + s.hMin + ' / prom ' + s.hProm + ' / máx ' + s.hMax + ' %\\n' +\n            'Consigna promedio: ' + s.spProm + ' °C\\n' +\n            'Ventilador: ' + s.fanProm + ' % promedio, en marcha el ' + s.pctVent + ' % del tiempo\\n' +\n            'Bandejas ingresadas: ' + s.bandejas + ' · Alertas: ' + s.alertas + '\\n' +\n            'Reporte completo con gráfico: http://<IP del computador>:1880/reporte';\n    } else {\n        t = AYUDA;\n    }\n    salida.push({ chatId: chat, payload: t });\n}\nnode.status({ fill: 'green', shape: 'dot', text: 'ok ' + new Date().toLocaleTimeString('es-CO') + (salida.length ? ' · ' + salida.length + ' respuesta(s)' : '') });\nreturn [salida];",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 220,
+        "wires": [
+            [
+                "f000000040c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "h500000042c5ec4d",
+        "type": "http request",
+        "z": "a300000003c5ec4d",
+        "name": "API Telegram (getUpdates)",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 670,
+        "y": 220,
+        "wires": [
+            [
+                "f000000041c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "f000000043c5ec4d",
+        "type": "function",
+        "z": "a300000003c5ec4d",
+        "name": "Consultar mensajes nuevos",
+        "func": "// Cada 3 s pregunta a Telegram si hay mensajes nuevos para el bot (getUpdates)\nconst cfg = global.get('cfg') || {};\nif ((cfg.tgToken || '').indexOf(':') < 0) { node.status({ fill: 'yellow', shape: 'ring', text: 'falta el token' }); return null; }\nconst ocupado = flow.get('tgOcupado') || 0;\nif (ocupado && Date.now() - ocupado < 15000) return null;   // todavía esperando la respuesta anterior\nflow.set('tgOcupado', Date.now());\nmsg.url = 'https://api.telegram.org/bot' + cfg.tgToken + '/getUpdates';\nmsg.method = 'POST';\nmsg.headers = { 'Content-Type': 'application/json' };\nmsg.payload = { offset: flow.get('tgOffset') || 0, timeout: 0, allowed_updates: ['message'] };\nnode.status({ fill: 'green', shape: 'ring', text: 'consultando' });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 220,
+        "wires": [
+            [
+                "h500000042c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "i000000044c5ec4d",
+        "type": "inject",
+        "z": "a300000003c5ec4d",
+        "name": "cada 3 s",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "3",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "5",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 190,
+        "y": 220,
+        "wires": [
+            [
+                "f000000043c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "c000000045c5ec4d",
+        "type": "comment",
+        "z": "a400000004c5ec4d",
+        "name": "OPC UA: opc.tcp://<IP>:4840/UA/CamaraSecado · Modbus TCP: <IP>:502, Unit ID 1",
+        "info": "Las escrituras de un cliente OPC UA o Modbus TCP se convierten en comandos MQTT para el maestro.",
+        "x": 360,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "m100000046c5ec4d",
+        "type": "mqtt out",
+        "z": "a400000004c5ec4d",
+        "name": "Comandos al ESP8266",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "b000000005c5ec4d",
+        "x": 700,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "f000000047c5ec4d",
+        "type": "function",
+        "z": "a400000004c5ec4d",
+        "name": "Servidor OPC UA",
+        "func": "// El servidor arranca en la pestaña \"Al iniciar\" de este nodo.\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// SERVIDOR OPC UA (librería node-opcua). Endpoint: opc.tcp://<IP del computador>:4840/UA/CamaraSecado\n// Expone las variables de la cámara en Objects > CamaraSecado. Las variables marcadas RW se pueden\n// escribir desde un cliente OPC UA (por ejemplo UaExpert) y se convierten en comandos MQTT.\nreturn (async () => {\n    const { OPCUAServer, Variant, DataType, StatusCodes } = opcua;\n    const P = () => global.get('planta') || {};\n    const fresco = () => { const p = P(); return !!p.ts && (Date.now() - p.ts) < 10000; };\n    const s1 = () => P().s1 || {}, s2 = () => P().s2 || {};\n    const num = x => (typeof x === 'number' && isFinite(x)) ? x : 0;\n    const MODOS = ['AUTO', 'ON', 'OFF'];\n    try {\n        const server = new OPCUAServer({\n            port: 4840,\n            resourcePath: '/UA/CamaraSecado',\n            buildInfo: { productName: 'Camara de secado - Proyecto final', buildNumber: '1', buildDate: new Date() }\n        });\n        context.set('server', server);\n        await server.initialize();\n        const addressSpace = server.engine.addressSpace;\n        const ns = addressSpace.getOwnNamespace();\n        const camara = ns.addObject({ organizedBy: addressSpace.rootFolder.objects, browseName: 'CamaraSecado' });\n        const lectura = (nombre, tipo, fn, desc) => ns.addVariable({\n            componentOf: camara, browseName: nombre, nodeId: 'ns=1;s=' + nombre, dataType: tipo, description: desc,\n            value: { get: () => new Variant({ dataType: DataType[tipo], value: fn() }) } });\n        const escritura = (nombre, tipo, fn, alEscribir, desc) => ns.addVariable({\n            componentOf: camara, browseName: nombre, nodeId: 'ns=1;s=' + nombre, dataType: tipo, description: desc,\n            accessLevel: 'CurrentRead | CurrentWrite', userAccessLevel: 'CurrentRead | CurrentWrite',\n            value: { get: () => new Variant({ dataType: DataType[tipo], value: fn() }),\n                     set: (variant) => alEscribir(variant.value) ? StatusCodes.Good : StatusCodes.BadOutOfRange } });\n\n        lectura('Temperatura', 'Double', () => num(s1().temp), 'Temperatura de la cámara en °C (DHT11)');\n        lectura('Humedad', 'Double', () => num(s1().hum), 'Humedad relativa en % (DHT11)');\n        lectura('Consigna', 'Double', () => num(s1().sp), 'Consigna de temperatura en °C (potenciómetro)');\n        lectura('Potenciometro', 'Int32', () => num(s1().pot), 'Valor ADC del potenciómetro, 0 a 1023');\n        lectura('VelocidadVentilador', 'Int32', () => num(s2().fan), 'Velocidad del ventilador en %');\n        lectura('BandejaPresente', 'Boolean', () => s2().tray === 1, 'FC-51: bandeja dentro de la cámara');\n        lectura('ContadorBandejas', 'Int32', () => num(s2().count), 'Bandejas ingresadas');\n        lectura('Buzzer', 'Boolean', () => !!s1().buzzer, 'Alarma sonora encendida');\n        lectura('Alarmas', 'Int32', () => P().alarm | 0, 'Máscara: 1 temp, 2 humedad, 4 esclavo 1, 8 esclavo 2, 16 dato inválido');\n        lectura('Esclavo1EnLinea', 'Boolean', () => fresco() && !!s1().online, 'UNO R4 responde por Modbus');\n        lectura('Esclavo2EnLinea', 'Boolean', () => fresco() && !!s2().online, 'Mega responde por Modbus');\n        lectura('DatosVigentes', 'Boolean', fresco, 'Llegó telemetría en los últimos 10 s');\n        escritura('ModoVentilador', 'String', () => s2().mode || 'AUTO', v => {\n            const m = String(v).toUpperCase(); if (MODOS.indexOf(m) < 0) return false;\n            node.send({ topic: 'secado/camara1/cmd/s2', payload: m }); return true; }, 'RW: AUTO, ON u OFF');\n        escritura('VelocidadManual', 'Int32', () => num(s2().vman), v => {\n            if (!(v >= 0 && v <= 100)) return false;\n            node.send({ topic: 'secado/camara1/cmd/vel', payload: String(Math.round(v)) }); return true; }, 'RW: 0 a 100 % (se usa en modo ON)');\n        escritura('ModoBuzzer', 'String', () => s1().mode || 'AUTO', v => {\n            const m = String(v).toUpperCase(); if (MODOS.indexOf(m) < 0) return false;\n            node.send({ topic: 'secado/camara1/cmd/s1', payload: m }); return true; }, 'RW: AUTO, ON u OFF');\n\n        await server.start();\n        const url = server.getEndpointUrl ? server.getEndpointUrl() : 'opc.tcp://localhost:4840/UA/CamaraSecado';\n        node.status({ fill: 'green', shape: 'dot', text: 'OPC UA activo: ' + url });\n        node.log('Servidor OPC UA en ' + url);\n    } catch (e) {\n        node.status({ fill: 'red', shape: 'dot', text: 'OPC UA no inició: ' + e.message });\n        node.error('OPC UA: ' + e.message);\n    }\n})();",
+        "finalize": "const s = context.get('server');\nif (s) return s.shutdown(500).catch(() => {});",
+        "libs": [
+            {
+                "var": "opcua",
+                "module": "node-opcua"
+            }
+        ],
+        "x": 420,
+        "y": 120,
+        "wires": [
+            [
+                "m100000046c5ec4d"
+            ]
+        ]
+    },
+    {
+        "id": "f000000048c5ec4d",
+        "type": "function",
+        "z": "a400000004c5ec4d",
+        "name": "Servidor Modbus TCP",
+        "func": "// El servidor arranca en la pestaña \"Al iniciar\" de este nodo.\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// SERVIDOR MODBUS TCP (librería modbus-serial). Puerto 502, Unit ID 1.\n// Holding registers (función 03 para leer, 06 para escribir los marcados RW):\n//  0 temperatura x10 | 1 humedad x10 | 2 consigna x10 | 3 potenciómetro 0-1023 | 4 ventilador %\n//  5 bandeja 0/1 | 6 contador de bandejas | 7 buzzer 0/1 | 8 alarmas (máscara) | 9 esclavo 1 en línea\n// 10 esclavo 2 en línea | 11 modo ventilador RW (0 AUTO, 1 ON, 2 OFF) | 12 velocidad manual RW (0-100)\n// 13 modo buzzer RW (0 AUTO, 1 ON, 2 OFF) | 14 datos vigentes 0/1\nconst NOM = ['AUTO', 'ON', 'OFF'];\nconst IDX = { AUTO: 0, ON: 1, OFF: 2 };\nfunction registros() {\n    const p = global.get('planta') || {}, s1 = p.s1 || {}, s2 = p.s2 || {};\n    const ok = !!p.ts && Date.now() - p.ts < 10000;\n    const n = x => (typeof x === 'number' && isFinite(x)) ? Math.max(0, Math.min(65535, Math.round(x))) : 0;\n    return [ok && s1.online ? n(s1.temp * 10) : 0, ok && s1.online ? n(s1.hum * 10) : 0, ok && s1.online ? n(s1.sp * 10) : 0,\n            ok && s1.online ? n(s1.pot) : 0, n(s2.fan), s2.tray === 1 ? 1 : 0, n(s2.count), s1.buzzer ? 1 : 0, n(p.alarm),\n            ok && s1.online ? 1 : 0, ok && s2.online ? 1 : 0, IDX[s2.mode] || 0, s2.vman === undefined ? 100 : n(s2.vman),\n            IDX[s1.mode] || 0, ok ? 1 : 0];\n}\nconst vector = {\n    getHoldingRegister: (addr) => { const r = registros(); return addr < r.length ? r[addr] : 0; },\n    getInputRegister: (addr) => { const r = registros(); return addr < r.length ? r[addr] : 0; },\n    getCoil: () => false,\n    getDiscreteInput: () => false,\n    setRegister: (addr, value) => {\n        if (addr === 11 && value <= 2) node.send({ topic: 'secado/camara1/cmd/s2', payload: NOM[value] });\n        else if (addr === 12 && value <= 100) node.send({ topic: 'secado/camara1/cmd/vel', payload: String(value) });\n        else if (addr === 13 && value <= 2) node.send({ topic: 'secado/camara1/cmd/s1', payload: NOM[value] });\n        else node.warn('Modbus TCP: escritura ignorada en el registro ' + addr + ' = ' + value);\n    },\n    setCoil: () => {}\n};\ntry {\n    const srv = new ModbusRTU.ServerTCP(vector, { host: '0.0.0.0', port: 502, debug: false, unitID: 1 });\n    srv.on('socketError', e => node.warn('Modbus TCP: ' + e.message));\n    if (srv._server) srv._server.on('error', e => { node.status({ fill: 'red', shape: 'dot', text: 'puerto 502: ' + e.message }); node.error('Modbus TCP: ' + e.message); });\n    context.set('srv', srv);\n    node.status({ fill: 'green', shape: 'dot', text: 'Modbus TCP escuchando en el puerto 502 (Unit ID 1)' });\n} catch (e) {\n    node.status({ fill: 'red', shape: 'dot', text: 'Modbus TCP no inició: ' + e.message });\n    node.error('Modbus TCP: ' + e.message);\n}",
+        "finalize": "const s = context.get('srv');\nif (s) return new Promise(res => s.close(() => res()));",
+        "libs": [
+            {
+                "var": "ModbusRTU",
+                "module": "modbus-serial"
+            }
+        ],
+        "x": 420,
+        "y": 200,
+        "wires": [
+            [
+                "m100000046c5ec4d"
+            ]
+        ]
+    }
+]

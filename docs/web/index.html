@@ -1,0 +1,1449 @@
+<title>Cámara de Secado IIoT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Concepto: el mismo "banco de laboratorio" del laboratorio 10, ahora con la planta completa.
+   Arriba el cuadro que responde "¿librería o a mano?"; luego el esquema vivo con la ficha de cada protocolo;
+   después el constructor de tramas, el simulador de la lógica, el recorrido de un dato, pruebas, preguntas y datos. */
+:root{
+  --bg:#edf0ee; --surf:#ffffff; --surf2:#f5f7f6; --ink:#15211d; --mut:#5a6a64; --line:#d3dbd8;
+  --acc:#c2410c; --accbg:#fdeee5;
+  --ok:#15803d; --okbg:#e3f3e8; --bad:#b91c1c; --badbg:#fbe4e4; --wa:#a16207; --wabg:#fbf0d5;
+  --ra:#e07a10; --rb:#0e8a8a;
+  --p-gpio:#a0522d; --p-rs485:#ea580c; --p-modbus:#1d4ed8; --p-uart:#d97706; --p-wifi:#7c3aed; --p-mqtt:#0d9488;
+  --p-ws:#0284c7; --p-http:#64748b; --p-tg:#2b8fd6; --p-opcua:#be185d; --p-mbtcp:#4338ca;
+  --hand:#c2410c; --handbg:#fdeee5; --lib:#0f766e; --libbg:#e0f2ef;
+  --codebg:#f3f5f4; --k1:#9a3412; --k2:#1d4ed8; --k3:#15803d; --k4:#6b7280;
+  --f-disp:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1412; --surf:#151d1a; --surf2:#1b2521; --ink:#e2ebe7; --mut:#93a39d; --line:#2a3833;
+  --acc:#fb8c4c; --accbg:#3a2015;
+  --ok:#4ade80; --okbg:#143322; --bad:#f87171; --badbg:#3a1717; --wa:#facc15; --wabg:#3a3010;
+  --ra:#f59e3b; --rb:#2dd4bf;
+  --p-gpio:#d6a06a; --p-rs485:#fb923c; --p-modbus:#7aa2ff; --p-uart:#fbbf24; --p-wifi:#a78bfa; --p-mqtt:#2dd4bf;
+  --p-ws:#38bdf8; --p-http:#94a3b8; --p-tg:#5eb3ef; --p-opcua:#f472b6; --p-mbtcp:#a5b4fc;
+  --hand:#fb8c4c; --handbg:#3a2015; --lib:#2dd4bf; --libbg:#123430;
+  --codebg:#111916; --k1:#fdba74; --k2:#93c5fd; --k3:#86efac; --k4:#7d8b86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1412; --surf:#151d1a; --surf2:#1b2521; --ink:#e2ebe7; --mut:#93a39d; --line:#2a3833;
+  --acc:#fb8c4c; --accbg:#3a2015;
+  --ok:#4ade80; --okbg:#143322; --bad:#f87171; --badbg:#3a1717; --wa:#facc15; --wabg:#3a3010;
+  --ra:#f59e3b; --rb:#2dd4bf;
+  --p-gpio:#d6a06a; --p-rs485:#fb923c; --p-modbus:#7aa2ff; --p-uart:#fbbf24; --p-wifi:#a78bfa; --p-mqtt:#2dd4bf;
+  --p-ws:#38bdf8; --p-http:#94a3b8; --p-tg:#5eb3ef; --p-opcua:#f472b6; --p-mbtcp:#a5b4fc;
+  --hand:#fb8c4c; --handbg:#3a2015; --lib:#2dd4bf; --libbg:#123430;
+  --codebg:#111916; --k1:#fdba74; --k2:#93c5fd; --k3:#86efac; --k4:#7d8b86; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:34px}
+h1,h2,h3{font-family:var(--f-disp);text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(1.6rem,3.2vw,2.35rem);font-weight:700;line-height:1.1}
+h2{font-size:1.45rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.mut{color:var(--mut)}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:10px}
+section>.sh{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+section>.sh p{max-width:78ch;color:var(--mut)}
+
+/* cabecera */
+header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:end}
+header.top .lede{max-width:72ch;color:var(--mut);margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(2,auto);gap:4px 18px;font-family:var(--f-mono);font-size:.8rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink);font-weight:600}
+@media (max-width:760px){header.top{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.84rem;color:var(--mut)}
+
+/* etiquetas a mano / librería */
+.how{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:2px 8px;white-space:nowrap}
+.how.hand{color:var(--hand);background:var(--handbg);border:1px solid var(--hand)}
+.how.lib{color:var(--lib);background:var(--libbg);border:1px solid var(--lib)}
+.how.mix{color:var(--wa);background:var(--wabg);border:1px solid var(--wa)}
+
+/* cuadro resumen */
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600;background:var(--surf2)}
+td .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--c);vertical-align:-1px}
+tbody tr:hover{background:var(--surf2)}
+td b{font-weight:600}
+td.nm{white-space:nowrap;font-weight:600}
+td small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}
+.cuadro td:nth-child(4){min-width:260px}
+.nota3{display:inline-block;margin-left:6px;font-family:var(--f-mono);font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--acc);border-radius:4px;padding:1px 6px;vertical-align:1px}
+
+/* chips */
+.protos{display:flex;flex-wrap:wrap;gap:10px 22px}
+.pgroup{display:flex;flex-direction:column;gap:6px}
+.pgroup>span{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.pgroup>div{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--surf);border-radius:999px;padding:5px 12px 5px 9px;font-family:var(--f-disp);font-weight:600;font-size:.88rem;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.chip:hover{border-color:var(--c)}
+.chip[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.chip[aria-pressed="true"] i{background:#fff}
+
+/* esquema */
+.live{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start;margin-top:14px}
+@media (max-width:1100px){.live{grid-template-columns:1fr}}
+.schbox{padding:10px;overflow-x:auto}
+#sch{display:block;width:100%;min-width:780px;height:auto}
+#sch text{font-family:var(--f-body);fill:var(--ink)}
+#sch .t-s{font-size:10.5px;fill:var(--mut)}
+#sch .t-m{font-family:var(--f-mono);font-size:9.5px;fill:var(--mut)}
+#sch .t-h{font-family:var(--f-disp);font-weight:700;font-size:13px}
+#sch .t-b{font-weight:600;font-size:11.5px}
+#sch .frame{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 4}
+#sch .bx{fill:var(--surf2);stroke:var(--line);stroke-width:1.5}
+#sch .bx2{fill:var(--surf);stroke:var(--line);stroke-width:1.2}
+#sch .w{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#sch .dash{stroke-dasharray:6 5}
+#sch [data-p]{transition:opacity .25s}
+#sch.focus [data-p]:not(.on){opacity:.13}
+#sch.focus [data-p].on .w{stroke:var(--pc)!important;stroke-width:3.8}
+#sch.focus [data-p].on .bx,#sch.focus [data-p].on .bx2{stroke:var(--pc);stroke-width:2.6}
+#sch.focus [data-p].on .w.flow{stroke-dasharray:7 6;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+#sch .ic{fill:var(--c);stroke:none}
+@media (prefers-reduced-motion:reduce){#sch.focus [data-p].on .w.flow{animation:none}}
+.schnote{font-size:.78rem;color:var(--mut);padding:2px 6px 0}
+
+/* ficha */
+.ficha{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ficha .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.ficha h3{font-size:1.3rem;color:var(--pc,var(--ink))}
+.ficha .capa{font-family:var(--f-mono);font-size:.72rem;color:var(--mut)}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:.9rem}
+.ficha dt{color:var(--mut);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;padding-top:3px}
+.ficha dd{margin:0;min-width:0}
+.ficha ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.88rem}
+.ficha .say{border-left:3px solid var(--pc,var(--acc));padding:2px 0 2px 10px;font-size:.92rem}
+.ficha .say b{display:block;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:2px;font-weight:600}
+.livebox{background:var(--codebg);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--f-mono);font-size:.78rem;white-space:pre-wrap;word-break:break-word}
+.livebox .lb{display:block;font-family:var(--f-mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+
+/* tramas */
+.fgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.fgrid{grid-template-columns:1fr}}
+.ctlbox{padding:14px;display:flex;flex-direction:column;gap:13px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld>label,.fld>.lbl{font-size:.82rem;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.fld output{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:600}
+.fld small{color:var(--mut);font-size:.74rem}
+select,input[type=number]{background:var(--surf2);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:.88rem;color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.seg button{border:1px solid var(--line);background:var(--surf2);border-radius:6px;padding:6px 0;font-weight:600;font-size:.8rem}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.frames{padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.frame-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.frame-h h3{font-size:1rem}
+.bytes{display:flex;flex-wrap:wrap;gap:5px}
+.bytes .b{display:inline-flex;flex-direction:column;align-items:center;gap:1px;border-radius:6px;padding:4px 6px 3px;font-family:var(--f-mono);font-size:.9rem;font-weight:600;min-width:40px;background:var(--surf2);border:1.5px solid var(--bc,var(--line))}
+.bytes .b small{font-family:var(--f-body);font-size:.6rem;font-weight:500;color:var(--mut);white-space:nowrap}
+.bytes .sep{align-self:center;color:var(--mut);font-family:var(--f-mono);font-size:.8rem;padding:0 2px}
+.k-id{--bc:var(--p-modbus)} .k-fn{--bc:var(--p-uart)} .k-ad{--bc:var(--p-gpio)} .k-dt{--bc:var(--ok)} .k-crc{--bc:var(--bad)} .k-mbap{--bc:var(--p-mbtcp)}
+.fexp{font-size:.86rem;color:var(--mut);max-width:80ch}
+.fexp b{color:var(--ink)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:700px){.cmp{grid-template-columns:1fr}}
+.cmp div{border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.84rem;background:var(--surf2)}
+.cmp div b{font-family:var(--f-disp);display:block;margin-bottom:4px}
+
+/* simulador */
+.simgrid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.simgrid{grid-template-columns:1fr}}
+.togs{display:flex;flex-direction:column;gap:5px}
+.togs label{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;cursor:pointer;padding:4px 6px;border-radius:6px}
+.togs label:hover{background:var(--surf2)}
+.togs input{margin-top:3px;accent-color:var(--acc)}
+.togs small{display:block;color:var(--mut);font-size:.72rem}
+.sec-t{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.out{padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.mets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.met{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surf2);min-width:0}
+.met .l{font-size:.72rem;color:var(--mut)}
+.met .v{font-family:var(--f-disp);font-size:1.55rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.met .v small{font-size:.78rem;color:var(--mut);font-weight:500}
+.met .s{font-size:.72rem;color:var(--mut)}
+.met.al{border-color:var(--bad);background:var(--badbg)}
+.met.okk{border-color:var(--ok);background:var(--okbg)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--p-mqtt);width:0;transition:width .2s}
+.bits{display:flex;flex-wrap:wrap;gap:6px}
+.bits span{font-family:var(--f-mono);font-size:.74rem;border:1px solid var(--line);border-radius:5px;padding:2px 8px;color:var(--mut)}
+.bits span.on{border-color:var(--bad);color:var(--bad);background:var(--badbg);font-weight:600}
+.why{border-left:3px solid var(--acc);padding-left:10px;font-size:.9rem}
+.why ul{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+
+/* recorrido */
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.lanes{grid-template-columns:1fr}}
+.lane{padding:16px;display:flex;flex-direction:column;gap:12px}
+.lane ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.lane li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;position:relative;padding-bottom:14px}
+.lane li:not(:last-child)::before{content:"";position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--line)}
+.lane .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:.78rem;font-weight:600;color:#fff;background:var(--c)}
+.lane li p{font-size:.88rem}
+.lane li .px{display:inline-block;margin-top:4px;font-family:var(--f-mono);font-size:.74rem;background:var(--codebg);border:1px solid var(--line);border-radius:5px;padding:2px 6px;word-break:break-all}
+
+/* pruebas */
+.res{font-family:var(--f-mono);font-size:.72rem;font-weight:600;border-radius:5px;padding:2px 8px;white-space:nowrap}
+.res.ok{color:var(--ok);background:var(--okbg);border:1px solid var(--ok)}
+.res.wa{color:var(--wa);background:var(--wabg);border:1px solid var(--wa)}
+
+/* preguntas */
+.qa{display:flex;flex-direction:column;gap:8px}
+.qa details{padding:0 14px}
+.qa summary{cursor:pointer;padding:12px 0;font-weight:600;font-family:var(--f-disp);font-size:1rem;list-style:none;display:flex;gap:10px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"+";font-family:var(--f-mono);color:var(--acc);width:12px;flex:none}
+.qa details[open] summary::before{content:"−"}
+.qa .ans{padding:0 0 14px 22px;display:flex;flex-direction:column;gap:8px;font-size:.92rem;max-width:88ch}
+.qa .ans ol,.qa .ans ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.qa .ans .mono{background:var(--codebg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap;overflow-x:auto;font-size:.8rem}
+.qtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.btn{border:1px solid var(--line);background:var(--surf2);border-radius:7px;padding:6px 11px;font-size:.82rem;font-weight:600}
+.btn:hover{border-color:var(--acc)}
+
+/* código */
+.code{display:grid;grid-template-columns:250px minmax(0,1fr);overflow:hidden}
+@media (max-width:820px){.code{grid-template-columns:1fr}}
+.codenav{border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:12px}
+@media (max-width:820px){.codenav{border-right:0;border-bottom:1px solid var(--line)}}
+.codenav .grp>span{display:block;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 4px 6px}
+.codenav button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:6px;font-size:.84rem}
+.codenav button:hover{background:var(--surf2)}
+.codenav button[aria-selected="true"]{background:var(--accbg);color:var(--acc);font-weight:600}
+.codebody{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.codebody .file{font-family:var(--f-mono);font-size:.74rem;color:var(--mut)}
+.codebody p{font-size:.9rem;max-width:80ch}
+pre.src{margin:0;background:var(--codebg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-family:var(--f-mono);font-size:.78rem;line-height:1.55;tab-size:2;max-height:470px}
+pre.src .c{color:var(--k4);font-style:italic} pre.src .s{color:var(--k3)} pre.src .k{color:var(--k1);font-weight:600} pre.src .n{color:var(--k2)}
+
+/* datos */
+.datagrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.datagrid{grid-template-columns:1fr}}
+.datagrid .panel{padding:8px 4px}
+.datagrid h3{padding:6px 11px 8px;font-size:.98rem}
+footer{color:var(--mut);font-size:.8rem;border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* recorrido de la señal */
+.sigbar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end}
+.sigtabs{display:flex;flex-wrap:wrap;gap:10px 22px}
+.sigtabs .pgroup>div{display:flex;flex-wrap:wrap;gap:6px}
+.sigtab{border:1.5px solid var(--line);background:var(--surf);border-radius:8px;padding:7px 12px;font-family:var(--f-disp);font-weight:600;font-size:.9rem;display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.2}
+.sigtab small{font-family:var(--f-body);font-weight:500;font-size:.7rem;color:var(--mut)}
+.sigtab:hover{border-color:var(--acc)}
+.sigtab[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.sigtab[aria-selected="true"] small{color:#fff;opacity:.85}
+.sigctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;padding:14px 16px;margin-top:14px}
+@media (max-width:720px){.sigctl{grid-template-columns:1fr}}
+.sigctl .fld{min-width:0}
+.sigctl .acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.minimap{display:flex;gap:4px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:thin}
+.minimap button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:4px 10px 4px 4px;font-size:.76rem;font-weight:600;white-space:nowrap}
+.minimap button .n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-family:var(--f-mono);font-size:.68rem}
+.minimap button.act{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.minimap .ar{flex:none;align-self:center;color:var(--mut);font-size:.8rem}
+.stages{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:0}
+.stg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;position:relative;padding-bottom:16px}
+.stg:not(:last-child)::before{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}
+.stg>.n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-weight:600;color:#fff;background:var(--c);font-size:.9rem;position:relative;z-index:1}
+.stg>.card2{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0;border-left:4px solid var(--c);transition:box-shadow .25s}
+.stg.act>.card2{box-shadow:0 0 0 3px var(--c)}
+.stg.act>.n{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.stg.act>.n{animation:none}}
+.stg .sth{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;align-items:baseline}
+.stg .sth h3{font-size:1.05rem}
+.stg .where{font-family:var(--f-mono);font-size:.72rem;color:var(--mut)}
+.ptag{font-family:var(--f-mono);font-size:.7rem;font-weight:600;border-radius:5px;padding:2px 8px;color:var(--c);border:1px solid var(--c);max-width:100%}
+.stg .sth>div{min-width:0}
+.viz{overflow-x:auto;min-width:0}
+.viz svg{display:block;max-width:none;height:auto}
+.viz svg text{font-family:var(--f-mono);font-size:10px;fill:var(--mut)}
+.viz svg .lbl{fill:var(--ink);font-weight:600}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 18px;font-size:.86rem;margin:0}
+.params div{display:flex;gap:8px;min-width:0}
+.params dt{font-family:var(--f-mono);font-size:.78rem;font-weight:600;color:var(--c);white-space:nowrap;flex:none}
+.params dd{margin:0;color:var(--mut);min-width:0}
+.params dd b{color:var(--ink);font-weight:600}
+.stxt{font-size:.9rem;max-width:90ch}
+.hl{background:var(--accbg)!important;outline:2px solid var(--acc);outline-offset:-1px;border-radius:4px;color:var(--ink)}
+.bytes .b.hl{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.regt{border-collapse:collapse;font-size:.82rem;width:auto;min-width:420px}
+.regt th,.regt td{padding:4px 10px;border:1px solid var(--line);font-family:var(--f-mono)}
+.regt th{background:var(--surf2)}
+.regt td.l{font-family:var(--f-body)}
+.codeln{margin:0;background:var(--codebg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--f-mono);font-size:.78rem;line-height:1.6;white-space:pre;overflow-x:auto}
+.codeln .c{color:var(--k4);font-style:italic}
+.tline{font-family:var(--f-mono);font-size:.86rem;background:var(--codebg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.tline span{padding:1px 1px}
+.tfields{display:flex;flex-wrap:wrap;gap:4px}
+.tfields span{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-family:var(--f-mono);font-size:.8rem;font-weight:600;background:var(--surf2);min-width:36px}
+.tfields span small{font-family:var(--f-body);font-weight:500;font-size:.58rem;color:var(--mut);white-space:nowrap}
+.mqp{display:flex;flex-wrap:wrap;gap:5px;align-items:stretch}
+.mqp .seg2{display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--line);border-radius:6px;padding:4px 7px;background:var(--surf2);font-family:var(--f-mono);font-size:.8rem;font-weight:600;min-width:0;max-width:100%}
+.mqp .seg2 small{font-family:var(--f-body);font-size:.6rem;font-weight:500;color:var(--mut)}
+.mqp .seg2.txt{font-weight:500;word-break:break-all}
+.dest{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.dest>div{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surf2);display:flex;flex-direction:column;gap:6px;min-width:0}
+.dest h4{margin:0;font-family:var(--f-disp);font-size:.9rem;display:flex;align-items:center;gap:6px}
+.dest h4 i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
+.dest .mono{font-size:.76rem;word-break:break-all}
+.dest .big{font-family:var(--f-disp);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.dest .tgmsg{background:var(--surf);border:1px solid var(--line);border-radius:10px 10px 10px 2px;padding:7px 9px;font-size:.8rem;white-space:pre-line}
+.phys{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.phys .big{font-family:var(--f-disp);font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.phys .big small{font-size:.9rem;color:var(--mut)}
+.meter{flex:1 1 220px;max-width:420px}
+.meter .track{height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.meter .track i{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.meter .scale{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.68rem;color:var(--mut);margin-top:3px}
+.regt tr.hlr td{background:var(--accbg);font-weight:600;border-color:var(--acc)}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <p class="eyebrow">Redes Industriales · Proyecto final · Cámara de secado de alimentos</p>
+    <h1>Cámara de secado IIoT: Modbus RTU, MQTT, OPC UA, Modbus TCP y Telegram</h1>
+    <p class="lede">Un maestro (UNO WiFi R3: ATmega328P + ESP8266) consulta por RS485 a dos esclavos: el UNO R4 mide temperatura, humedad y la consigna del potenciómetro y hace sonar la alarma; el Mega detecta la bandeja y mueve el ventilador por PWM. Node-RED en el computador hace de SCADA, guarda el historial, genera el reporte, avisa por Telegram y publica la planta hacia otros sistemas por OPC UA y Modbus TCP.</p>
+  </div>
+  <div class="stats" aria-label="Datos del sistema">
+    <span>Nodos de campo</span><b>3 placas · 1 bus</b>
+    <span>Ciclo del maestro</span><b>1 s</b>
+    <span>Historial</span><b>1 fila cada 5 s</b>
+    <span>Variables OPC UA</span><b>15 (3 escribibles)</b>
+    <span>Registros Modbus TCP</span><b>15 (3 escribibles)</b>
+    <span>Protocolos</span><b>11 tramos</b>
+  </div>
+</header>
+
+<!-- ============ CUADRO ============ -->
+<section aria-labelledby="h-cuadro">
+  <div class="sh">
+    <p class="eyebrow">La pregunta clave</p>
+    <h2 id="h-cuadro">¿Con qué se implementó cada protocolo?</h2>
+    <p>Cada tramo de la red, qué protocolo usa y si lo programamos nosotros byte a byte (<span class="how hand">a mano</span>) o nos apoyamos en una librería (<span class="how lib">librería</span>). Los dos marcados con <span class="nota3">nota 3</span> son los protocolos nuevos respecto al laboratorio 10.</p>
+  </div>
+  <div class="panel tblwrap">
+    <table class="cuadro">
+      <thead><tr><th>Tramo</th><th>Protocolo</th><th>Cómo</th><th>Qué hicimos exactamente</th><th>Dónde está</th></tr></thead>
+      <tbody>
+        <tr><td>Sensores y actuadores ↔ esclavos</td><td class="nm"><span class="sw" style="--c:var(--p-gpio)"></span>E/S de campo</td><td><span class="how mix">mixto</span></td><td>DHT11 con la librería <b>DHT sensor library</b> (Adafruit). Potenciómetro con <code>analogRead</code> (ADC 10 bits), FC-51 con <code>digitalRead</code> y antirrebote propio, buzzer con <code>tone</code>, ventilador con <code>analogWrite</code> (PWM) y arranque propio.<small>Funciones nativas de Arduino; la lógica (filtro, antirrebote, mínimo de PWM) es nuestra.</small></td><td><code>esclavo1_r4_secado.ino</code><br><code>esclavo2_mega_secado.ino</code></td></tr>
+        <tr><td>Maestro ↔ esclavos (cable)</td><td class="nm"><span class="sw" style="--c:var(--p-rs485)"></span>RS485</td><td><span class="how hand">a mano</span></td><td>Módulos MAX485. Nosotros manejamos el pin <b>DE/RE (D8)</b>: en alto transmite, en bajo escucha. 9600 baudios 8N1, half-duplex.<small>Maestro por <code>SoftwareSerial</code> (D10/D11); esclavos por <code>Serial1</code> de hardware.</small></td><td>Las tres placas</td></tr>
+        <tr><td>Maestro ↔ esclavos (datos)</td><td class="nm"><span class="sw" style="--c:var(--p-modbus)"></span>Modbus RTU</td><td><span class="how hand">a mano</span></td><td><b>Sin librería</b>, igual que en el laboratorio 10. Armamos las tramas de las funciones <b>03</b> (leer) y <b>06</b> (escribir), calculamos el <b>CRC-16</b> (polinomio 0xA001), validamos respuestas, detectamos fin de trama por silencio y respondemos excepciones.</td><td>Funciones <code>crc16</code>, <code>modbusLeer</code>, <code>modbusEscribir</code>, <code>atender</code></td></tr>
+        <tr><td>ATmega328P ↔ ESP8266</td><td class="nm"><span class="sw" style="--c:var(--p-uart)"></span>UART con tramas de texto</td><td><span class="how hand">a mano</span></td><td>Protocolo propio estilo NMEA: <code>$T,…*CS</code> sube la telemetría (15 campos) y <code>$M,…*CS</code> baja los modos. Checksum <b>XOR</b> de 8 bits, armado con <code>snprintf</code> y leído con <code>sscanf</code>.</td><td><code>enviarTelemetria</code>, <code>procesarLinea</code> (ambos lados)</td></tr>
+        <tr><td>ESP8266 ↔ red</td><td class="nm"><span class="sw" style="--c:var(--p-wifi)"></span>WiFi 802.11 (2,4 GHz)</td><td><span class="how lib">librería</span></td><td><b>ESP8266WiFi</b> (núcleo ESP8266 3.1.2). Modo estación, busca el canal del hotspot, sin ahorro de energía.</td><td><code>wifiBegin</code></td></tr>
+        <tr><td>ESP8266 ↔ Node-RED</td><td class="nm"><span class="sw" style="--c:var(--p-mqtt)"></span>MQTT + JSON</td><td><span class="how lib">librería</span></td><td>Cliente <b>PubSubClient 2.8</b> en el ESP8266, mensaje armado con <b>ArduinoJson 7</b>. Broker <b>Mosquitto</b> en el PC (puerto 1883). Node-RED con sus nodos <code>mqtt in/out</code>. Nosotros definimos los tópicos y la última voluntad (LWT).</td><td><code>maestro_esp8266_secado.ino</code>, pestaña 1 de Node-RED</td></tr>
+        <tr><td>Node-RED ↔ operador</td><td class="nm"><span class="sw" style="--c:var(--p-ws)"></span>HTTP + WebSocket (HMI)</td><td><span class="how lib">librería</span></td><td><b>node-red-dashboard 3.6.6</b>: indicadores, gráficas y botones en <code>/ui</code>; el navegador recibe los datos por WebSocket.</td><td>Pestaña 1 de Node-RED</td></tr>
+        <tr><td>Historial y reporte</td><td class="nm"><span class="sw" style="--c:var(--p-http)"></span>CSV + HTTP</td><td><span class="how hand">a mano</span></td><td>Funciones nuestras con el módulo <code>fs</code> de Node.js: una fila cada 5 s en <code>C:\SECADO_DATOS</code>. El reporte <code>/reporte</code> es HTML con gráfico SVG que genera nuestro código a partir del CSV.</td><td>Pestaña 2 de Node-RED</td></tr>
+        <tr><td>Node-RED → celular</td><td class="nm"><span class="sw" style="--c:var(--p-tg)"></span>Telegram Bot API (HTTPS)</td><td><span class="how hand">a mano</span></td><td><b>Sin librería de Telegram</b>: llamadas HTTPS con el nodo <code>http request</code> de Node-RED. <code>sendMessage</code> envía alertas; <code>getUpdates</code> cada 3 s recibe <code>/estado</code>, <code>/reporte</code>, <code>/ayuda</code>, <code>/start</code>.</td><td>Pestaña 3 de Node-RED</td></tr>
+        <tr><td>Node-RED → otros sistemas</td><td class="nm"><span class="sw" style="--c:var(--p-opcua)"></span>OPC UA <span class="nota3">nota 3</span></td><td><span class="how lib">librería</span></td><td><b>node-opcua</b> dentro de un nodo función. Servidor en <code>opc.tcp://…:4840/UA/CamaraSecado</code>. Nosotros diseñamos el espacio de direcciones: objeto <b>CamaraSecado</b> con 15 variables tipadas (12 de lectura y 3 escribibles que se convierten en órdenes MQTT).</td><td>Pestaña 4, nodo <i>Servidor OPC UA</i></td></tr>
+        <tr><td>Node-RED → otros sistemas</td><td class="nm"><span class="sw" style="--c:var(--p-mbtcp)"></span>Modbus TCP <span class="nota3">nota 3</span></td><td><span class="how lib">librería</span></td><td><b>modbus-serial</b> (<code>ServerTCP</code>) en el puerto 502, Unit ID 1. Nosotros definimos el mapa de 15 holding registers y qué hace cada escritura (registros 11, 12 y 13).</td><td>Pestaña 4, nodo <i>Servidor Modbus TCP</i></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ ESQUEMA ============ -->
+<section aria-labelledby="h-arq">
+  <div class="sh">
+    <p class="eyebrow">Arquitectura</p>
+    <h2 id="h-arq">Toca un protocolo para ver por dónde viaja y cómo está hecho</h2>
+    <p>El esquema se ilumina en el tramo del protocolo elegido y la ficha de la derecha explica la implementación, con un mensaje real tomado de las pruebas.</p>
+  </div>
+  <div class="protos" id="chips" role="group" aria-label="Protocolos">
+    <div class="pgroup"><span>Campo</span><div>
+      <button class="chip" data-k="gpio" style="--c:var(--p-gpio)"><i></i>E/S de campo</button>
+    </div></div>
+    <div class="pgroup"><span>Red de campo</span><div>
+      <button class="chip" data-k="rs485" style="--c:var(--p-rs485)"><i></i>RS485</button>
+      <button class="chip" data-k="modbus" style="--c:var(--p-modbus)"><i></i>Modbus RTU</button>
+    </div></div>
+    <div class="pgroup"><span>Dentro del maestro</span><div>
+      <button class="chip" data-k="uart" style="--c:var(--p-uart)"><i></i>UART $T / $M</button>
+    </div></div>
+    <div class="pgroup"><span>Red de planta</span><div>
+      <button class="chip" data-k="wifi" style="--c:var(--p-wifi)"><i></i>WiFi</button>
+      <button class="chip" data-k="mqtt" style="--c:var(--p-mqtt)"><i></i>MQTT + JSON</button>
+    </div></div>
+    <div class="pgroup"><span>Supervisión</span><div>
+      <button class="chip" data-k="ws" style="--c:var(--p-ws)"><i></i>HMI</button>
+      <button class="chip" data-k="http" style="--c:var(--p-http)"><i></i>Historial y reporte</button>
+      <button class="chip" data-k="tg" style="--c:var(--p-tg)"><i></i>Telegram</button>
+    </div></div>
+    <div class="pgroup"><span>Integración · nota 3</span><div>
+      <button class="chip" data-k="opcua" style="--c:var(--p-opcua)"><i></i>OPC UA</button>
+      <button class="chip" data-k="mbtcp" style="--c:var(--p-mbtcp)"><i></i>Modbus TCP</button>
+    </div></div>
+  </div>
+
+  <div class="live">
+    <div class="panel schbox">
+      <svg id="sch" viewBox="0 0 1000 625" role="img" aria-label="Esquema de la cámara de secado: computador con Mosquitto y Node-RED, clientes externos, hotspot WiFi, maestro UNO WiFi y dos esclavos en un bus RS485">
+        <!-- computador -->
+        <rect class="frame" x="20" y="20" width="700" height="250" rx="12"/>
+        <text class="t-m" x="34" y="38">COMPUTADOR WINDOWS · 10.86.163.22</text>
+
+        <g data-p="mqtt">
+          <rect class="bx" x="40" y="118" width="170" height="82" rx="8"/>
+          <text class="t-h" x="55" y="142">Mosquitto</text>
+          <text class="t-s" x="55" y="160">broker MQTT</text>
+          <text class="t-m" x="55" y="178">puerto 1883</text>
+          <text class="t-m" x="55" y="191">sin usuario (anónimo)</text>
+        </g>
+        <g data-p="mqtt"><path class="w flow" d="M210 160 H250" style="stroke:var(--p-mqtt)"/></g>
+
+        <g data-p="ws http tg opcua mbtcp mqtt">
+          <rect class="bx" x="250" y="48" width="452" height="212" rx="8"/>
+          <text class="t-h" x="266" y="70">Node-RED · SCADA</text>
+          <text class="t-m" x="420" y="70">localhost:1880</text>
+        </g>
+        <g data-p="ws"><rect class="bx2" x="266" y="80" width="420" height="30" rx="5"/><circle class="ic" cx="280" cy="95" r="5" style="--c:var(--p-ws)"/><text class="t-b" x="292" y="99">HMI</text><text class="t-s" x="326" y="99">node-red-dashboard · /ui</text></g>
+        <g data-p="http"><rect class="bx2" x="266" y="114" width="420" height="30" rx="5"/><circle class="ic" cx="280" cy="129" r="5" style="--c:var(--p-http)"/><text class="t-b" x="292" y="133">Historial CSV y reporte</text><text class="t-s" x="440" y="133">fs · /reporte · /historial.csv</text></g>
+        <g data-p="tg"><rect class="bx2" x="266" y="148" width="420" height="30" rx="5"/><circle class="ic" cx="280" cy="163" r="5" style="--c:var(--p-tg)"/><text class="t-b" x="292" y="167">Alertas Telegram</text><text class="t-s" x="400" y="167">http request · sendMessage / getUpdates</text></g>
+        <g data-p="opcua"><rect class="bx2" x="266" y="182" width="420" height="30" rx="5"/><circle class="ic" cx="280" cy="197" r="5" style="--c:var(--p-opcua)"/><text class="t-b" x="292" y="201">Servidor OPC UA :4840</text><text class="t-s" x="440" y="201">node-opcua · 15 variables</text></g>
+        <g data-p="mbtcp"><rect class="bx2" x="266" y="216" width="420" height="30" rx="5"/><circle class="ic" cx="280" cy="231" r="5" style="--c:var(--p-mbtcp)"/><text class="t-b" x="292" y="235">Servidor Modbus TCP :502</text><text class="t-s" x="452" y="235">modbus-serial · 15 registros</text></g>
+
+        <!-- clientes -->
+        <text class="t-m" x="780" y="38">CLIENTES</text>
+        <g data-p="ws http"><rect class="bx" x="780" y="62" width="200" height="82" rx="7"/><text class="t-b" x="794" y="84">Navegador</text><text class="t-s" x="794" y="101">HMI en vivo (WebSocket)</text><text class="t-s" x="794" y="116">reporte y CSV (HTTP GET)</text><text class="t-m" x="794" y="133">PC o celular en la red</text></g>
+        <g data-p="ws"><path class="w flow" d="M686 95 H780" style="stroke:var(--p-ws)"/></g>
+        <g data-p="http"><path class="w flow" d="M686 129 H780" style="stroke:var(--p-http)"/></g>
+        <g data-p="tg"><rect class="bx" x="780" y="150" width="200" height="30" rx="7"/><text class="t-b" x="794" y="169">Telegram (celular)</text></g>
+        <g data-p="tg"><path class="w flow" d="M686 163 H730 M748 163 H780" style="stroke:var(--p-tg)"/><text class="t-m" x="724" y="157">HTTPS</text><text class="t-m" x="712" y="179">api.telegram.org</text></g>
+        <g data-p="opcua"><rect class="bx" x="780" y="184" width="200" height="30" rx="7"/><text class="t-b" x="794" y="203">opcua-commander</text></g>
+        <g data-p="opcua"><path class="w flow" d="M686 197 H780" style="stroke:var(--p-opcua)"/></g>
+        <g data-p="mbtcp"><rect class="bx" x="780" y="218" width="200" height="30" rx="7"/><text class="t-b" x="794" y="237">QModMaster</text></g>
+        <g data-p="mbtcp"><path class="w flow" d="M686 231 H780" style="stroke:var(--p-mbtcp)"/></g>
+
+        <!-- WiFi + MQTT -->
+        <g data-p="wifi">
+          <rect class="bx" x="40" y="292" width="120" height="40" rx="7"/>
+          <text class="t-b" x="52" y="309">Hotspot WiFi</text>
+          <text class="t-m" x="52" y="324">«isaack»</text>
+          <path class="w dash flow" d="M100 292 V200" style="stroke:var(--p-wifi)"/>
+          <path class="w dash flow" d="M100 396 V332" style="stroke:var(--p-wifi)"/>
+        </g>
+        <g data-p="mqtt">
+          <path class="w flow" d="M172 396 V200" style="stroke:var(--p-mqtt)"/>
+          <text class="t-m" x="180" y="300">MQTT</text>
+          <text class="t-m" x="180" y="313">JSON 1 s</text>
+        </g>
+
+        <!-- maestro -->
+        <rect class="frame" x="20" y="370" width="400" height="112" rx="10"/>
+        <text class="t-m" x="34" y="388">MAESTRO · UNO WIFI R3 · DIP 1-2 ON</text>
+        <g data-p="wifi mqtt uart"><rect class="bx" x="36" y="396" width="150" height="72" rx="7"/><text class="t-h" x="48" y="418">ESP8266</text><text class="t-s" x="48" y="436">WiFi · MQTT · JSON</text><text class="t-m" x="48" y="455">LED azul fijo = OK</text></g>
+        <g data-p="uart modbus"><rect class="bx" x="246" y="396" width="160" height="72" rx="7"/><text class="t-h" x="258" y="418">ATmega328P</text><text class="t-s" x="258" y="436">maestro Modbus RTU</text><text class="t-s" x="258" y="452">lógica de control</text></g>
+        <g data-p="uart"><path class="w flow" d="M186 432 H246" style="stroke:var(--p-uart)"/><text class="t-m" x="196" y="424">UART</text><text class="t-m" x="194" y="450">$T / $M</text></g>
+
+        <!-- MAX485 y bus -->
+        <g data-p="rs485 modbus">
+          <path class="w" d="M326 468 V505" style="stroke:var(--p-modbus)"/>
+          <text class="t-m" x="334" y="490">D10 · D11 · D8</text>
+          <rect class="bx2" x="271" y="505" width="110" height="36" rx="5"/><text class="t-b" x="291" y="528">MAX485</text>
+          <path class="w" d="M318 541 V575" style="stroke:var(--ra)"/><path class="w" d="M334 541 V592" style="stroke:var(--rb)"/>
+        </g>
+
+        <g data-p="gpio modbus">
+          <rect class="bx" x="450" y="370" width="250" height="112" rx="8"/>
+          <text class="t-h" x="464" y="391">Esclavo 1 · UNO R4 WiFi</text><text class="t-m" x="650" y="391">ID 1</text>
+        </g>
+        <g data-p="gpio"><circle class="ic" cx="470" cy="411" r="4" style="--c:var(--p-gpio)"/><text class="t-s" x="480" y="415">DHT11 → D4 · temperatura y humedad</text>
+          <circle class="ic" cx="470" cy="433" r="4" style="--c:var(--p-gpio)"/><text class="t-s" x="480" y="437">Potenciómetro → A0 · consigna 15–35 °C</text>
+          <circle class="ic" cx="470" cy="455" r="4" style="--c:var(--p-gpio)"/><text class="t-s" x="480" y="459">Buzzer ← D6 · alarma sonora</text></g>
+        <g data-p="rs485 modbus">
+          <path class="w" d="M575 482 V505" style="stroke:var(--p-modbus)"/>
+          <rect class="bx2" x="520" y="505" width="110" height="36" rx="5"/><text class="t-b" x="540" y="528">MAX485</text>
+          <path class="w" d="M567 541 V575" style="stroke:var(--ra)"/><path class="w" d="M583 541 V592" style="stroke:var(--rb)"/>
+        </g>
+
+        <g data-p="gpio modbus">
+          <rect class="bx" x="730" y="370" width="250" height="112" rx="8"/>
+          <text class="t-h" x="744" y="391">Esclavo 2 · Arduino Mega</text><text class="t-m" x="930" y="391">ID 2</text>
+        </g>
+        <g data-p="gpio"><circle class="ic" cx="750" cy="411" r="4" style="--c:var(--p-gpio)"/><text class="t-s" x="760" y="415">FC-51 → D2 · bandeja presente</text>
+          <circle class="ic" cx="750" cy="433" r="4" style="--c:var(--p-gpio)"/><text class="t-s" x="760" y="437">Ventilador ← D6 PWM · 2N2222</text>
+          <circle class="ic" cx="750" cy="455" r="4" style="--c:var(--p-gpio)"/><text class="t-s" x="760" y="459">Contador de bandejas (HR2)</text></g>
+        <g data-p="rs485 modbus">
+          <path class="w" d="M855 482 V505" style="stroke:var(--p-modbus)"/>
+          <rect class="bx2" x="800" y="505" width="110" height="36" rx="5"/><text class="t-b" x="820" y="528">MAX485</text>
+          <path class="w" d="M847 541 V575" style="stroke:var(--ra)"/><path class="w" d="M863 541 V592" style="stroke:var(--rb)"/>
+        </g>
+
+        <g data-p="rs485 modbus">
+          <path class="w" d="M44 575 H980" style="stroke:var(--ra)"/>
+          <path class="w" d="M44 592 H980" style="stroke:var(--rb)"/>
+          <text class="t-b" x="26" y="579">A</text><text class="t-b" x="26" y="596">B</text>
+          <text class="t-m" x="60" y="614">BUS RS485 · PAR DIFERENCIAL A/B · MODBUS RTU 9600 8N1 · 5 V Y GND COMUNES DESDE EL MEGA</text>
+        </g>
+      </svg>
+      <p class="schnote">Los clientes OPC UA y Modbus TCP corrieron en el mismo PC durante las pruebas; desde otro equipo de la red funcionan igual cambiando <code>localhost</code> por la IP.</p>
+    </div>
+
+    <aside class="panel ficha" id="ficha" aria-live="polite"></aside>
+  </div>
+</section>
+
+<!-- ============ SEÑAL DE PUNTA A PUNTA ============ -->
+<section aria-labelledby="h-sig">
+  <div class="sh">
+    <p class="eyebrow">La señal de punta a punta</p>
+    <h2 id="h-sig">Sigue una señal desde el sensor hasta la pantalla, byte por byte</h2>
+    <p>Elige un sensor o un actuador. Cada paso muestra el elemento por el que pasa la señal, el protocolo que la lleva, cómo se ve en ese tramo y qué significa cada parámetro. Mueve el valor físico y todas las tramas se recalculan: bits del DHT11, registros, bytes Modbus con su CRC, línea <code>$T</code> con su checksum, JSON, paquete MQTT y destinos finales.</p>
+  </div>
+  <div class="sigtabs" role="tablist" aria-label="Señal a seguir" id="sigTabs">
+    <div class="pgroup"><span>Sensores · suben al SCADA</span><div>
+      <button class="sigtab" role="tab" data-s="temp" aria-selected="true">Temperatura<small>DHT11 → UNO R4</small></button>
+      <button class="sigtab" role="tab" data-s="hum" aria-selected="false">Humedad<small>DHT11 → UNO R4</small></button>
+      <button class="sigtab" role="tab" data-s="sp" aria-selected="false">Consigna<small>Potenciómetro → UNO R4</small></button>
+      <button class="sigtab" role="tab" data-s="tray" aria-selected="false">Bandeja<small>FC-51 → Mega</small></button>
+    </div></div>
+    <div class="pgroup"><span>Actuadores · bajan a la planta</span><div>
+      <button class="sigtab" role="tab" data-s="fan" aria-selected="false">Ventilador<small>Maestro → Mega → PWM</small></button>
+      <button class="sigtab" role="tab" data-s="bz" aria-selected="false">Buzzer<small>Maestro → UNO R4 → tono</small></button>
+    </div></div>
+  </div>
+  <div class="panel sigctl">
+    <div id="sigInput"></div>
+    <div class="acts"><button class="btn pri" id="sigPlay">Recorrer paso a paso</button><button class="btn" id="sigStop">Detener</button></div>
+  </div>
+  <div class="minimap" id="sigMap" aria-label="Mapa del recorrido"></div>
+  <ol class="stages" id="sigStages"></ol>
+</section>
+
+<!-- ============ TRAMAS ============ -->
+<section aria-labelledby="h-trama">
+  <div class="sh">
+    <p class="eyebrow">Modbus byte a byte</p>
+    <h2 id="h-trama">Arma una trama y mira cómo la calcula el maestro</h2>
+    <p>Elige el esclavo, la función y el registro. La página calcula el CRC con el mismo algoritmo que corre en el ATmega328P y muestra la misma petición en Modbus TCP para comparar los dos formatos.</p>
+  </div>
+  <div class="fgrid">
+    <div class="panel ctlbox">
+      <div class="fld"><span class="lbl">Esclavo</span>
+        <div class="seg two" id="fSlave"><button data-v="1" aria-pressed="true">1 · UNO R4</button><button data-v="2" aria-pressed="false">2 · Mega</button></div></div>
+      <div class="fld"><span class="lbl">Función</span>
+        <div class="seg two" id="fFn"><button data-v="3" aria-pressed="true">03 · leer</button><button data-v="6" aria-pressed="false">06 · escribir</button></div></div>
+      <div class="fld"><label for="fReg">Registro inicial</label><select id="fReg"></select></div>
+      <div class="fld" id="fQtyBox"><label for="fQty">Cantidad de registros <output id="fQtyO">6</output></label><input type="range" id="fQty" min="1" max="6" value="6"></div>
+      <div class="fld" id="fValBox" hidden><label for="fVal">Valor a escribir <output id="fValO">52</output></label><input type="range" id="fVal" min="0" max="100" value="52"><small id="fValHint"></small></div>
+      <div class="fld"><span class="lbl">Ejemplos de las pruebas</span>
+        <div class="btnrow" style="display:flex;flex-wrap:wrap;gap:6px">
+          <button class="btn" data-ex="r1">Leer esclavo 1</button>
+          <button class="btn" data-ex="r2">Leer esclavo 2</button>
+          <button class="btn" data-ex="fan">Ventilador 52 %</button>
+          <button class="btn" data-ex="bz">Buzzer ON</button>
+        </div></div>
+    </div>
+    <div class="panel frames">
+      <div>
+        <div class="frame-h"><h3>Petición Modbus RTU (bus RS485)</h3><span class="mono mut" id="rtuLen"></span></div>
+        <div class="bytes" id="rtuReq"></div>
+        <p class="fexp" id="rtuExp" style="margin-top:8px"></p>
+      </div>
+      <div>
+        <div class="frame-h"><h3>Respuesta del esclavo</h3><span class="mono mut" id="rspLen"></span></div>
+        <div class="bytes" id="rtuRsp"></div>
+        <p class="fexp" id="rspExp" style="margin-top:8px"></p>
+      </div>
+      <div>
+        <div class="frame-h"><h3>La misma petición en Modbus TCP</h3><span class="mono mut" id="tcpLen"></span></div>
+        <div class="bytes" id="tcpReq"></div>
+        <p class="fexp" style="margin-top:8px">El cuerpo (función, dirección, cantidad o valor) es idéntico. Cambia el empaque: Modbus TCP antepone la cabecera <b>MBAP</b> de 7 bytes (transacción, protocolo = 0, longitud y Unit ID) y <b>no lleva CRC</b>, porque TCP/IP ya verifica la integridad. En el proyecto, el servidor Modbus TCP de Node-RED usa Unit ID 1 y su propio mapa de 15 registros (tabla al final).</p>
+      </div>
+      <div class="cmp">
+        <div><b>Modbus RTU · a mano</b>Binario por RS485. Un maestro pregunta y un esclavo responde. Fin de trama por silencio (el esclavo espera 5 ms sin bytes). Integridad con CRC-16. Lo programamos completo en C++.</div>
+        <div><b>Modbus TCP · librería modbus-serial</b>Por Ethernet/WiFi en el puerto 502. Varios clientes pueden conectarse. La longitud viene en la cabecera MBAP. La librería resuelve el socket; nosotros decidimos qué valor tiene cada registro.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LÓGICA ============ -->
+<section aria-labelledby="h-sim">
+  <div class="sh">
+    <p class="eyebrow">Lógica de control</p>
+    <h2 id="h-sim">Mueve la planta y mira qué decide el ATmega328P</h2>
+    <p>Este simulador usa las mismas fórmulas y umbrales del programa del maestro: control proporcional del ventilador, condición de bandeja, modo seguro y máscara de alarmas. Abajo ves la trama <code>$T</code> que saldría hacia el ESP8266 y la escritura Modbus que se enviaría al Mega.</p>
+  </div>
+  <div class="simgrid">
+    <div class="panel ctlbox">
+      <p class="sec-t">Planta</p>
+      <div class="fld"><label for="sT">Temperatura (DHT11) <output id="sTo"></output></label><input type="range" id="sT" min="0" max="50" step="0.1" value="24.6"></div>
+      <div class="fld"><label for="sPot">Potenciómetro A0 <output id="sPoto"></output></label><input type="range" id="sPot" min="0" max="1023" value="385"><small id="sSPo"></small></div>
+      <div class="fld"><label for="sH">Humedad (DHT11) <output id="sHo"></output></label><input type="range" id="sH" min="5" max="95" value="55"></div>
+      <div class="togs">
+        <label><input type="checkbox" id="sTray" checked><span>Bandeja dentro (FC-51)</span></label>
+      </div>
+      <p class="sec-t">Fallas</p>
+      <div class="togs">
+        <label><input type="checkbox" id="fS1"><span>Esclavo 1 sin respuesta<small>cable A/B suelto o placa apagada</small></span></label>
+        <label><input type="checkbox" id="fS2"><span>Esclavo 2 sin respuesta</span></label>
+        <label><input type="checkbox" id="fDht"><span>DHT11 con lectura inválida<small>3 lecturas fallidas seguidas</small></span></label>
+      </div>
+      <p class="sec-t">Órdenes del operador (HMI, OPC UA o Modbus TCP)</p>
+      <div class="fld"><span class="lbl">Ventilador</span><div class="seg" id="sM2"><button data-v="0" aria-pressed="true">AUTO</button><button data-v="1" aria-pressed="false">ON</button><button data-v="2" aria-pressed="false">OFF</button></div></div>
+      <div class="fld"><label for="sV">Velocidad en modo ON <output id="sVo"></output></label><input type="range" id="sV" min="0" max="100" value="100"></div>
+      <div class="fld"><span class="lbl">Buzzer</span><div class="seg" id="sM1"><button data-v="0" aria-pressed="true">AUTO</button><button data-v="1" aria-pressed="false">ON</button><button data-v="2" aria-pressed="false">OFF</button></div></div>
+    </div>
+    <div class="panel out">
+      <div class="mets">
+        <div class="met" id="mFan"><div class="l">Orden al ventilador</div><div class="v" id="vFan">0<small> %</small></div><div class="bar"><i id="bFan"></i></div><div class="s" id="vFanS"></div></div>
+        <div class="met" id="mPwm"><div class="l">PWM real en el Mega</div><div class="v" id="vPwm">0<small> %</small></div><div class="s" id="vPwmS"></div></div>
+        <div class="met" id="mBz"><div class="l">Buzzer</div><div class="v" id="vBz">apagado</div><div class="s" id="vBzS"></div></div>
+        <div class="met" id="mAl"><div class="l">Máscara de alarmas</div><div class="v" id="vAl">0</div><div class="s" id="vAlS"></div></div>
+      </div>
+      <div class="bits" id="bits"></div>
+      <div class="why" id="why"></div>
+      <div class="livebox"><span class="lb">Trama UART que el ATmega328P envía al ESP8266 (cada 1 s)</span><span id="tLine"></span></div>
+      <div class="livebox"><span class="lb">Escritura Modbus RTU que dispara este cambio</span><span id="wLine"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRUEBAS ============ -->
+<section aria-labelledby="h-test">
+  <div class="sh">
+    <p class="eyebrow">Evidencia</p>
+    <h2 id="h-test">Pruebas realizadas y resultado</h2>
+    <p>Todas se hicieron con el montaje completo el 17 de noviembre de 2026. Cada fila tiene captura de pantalla en la carpeta de evidencias.</p>
+  </div>
+  <div class="panel tblwrap">
+    <table>
+      <thead><tr><th>Prueba</th><th>Qué se hizo</th><th>Qué se observó</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr><td class="nm">Red Modbus RTU</td><td>Maestro consultando a los dos esclavos cada segundo</td><td><code>S1[ok] … | S2[ok] …</code> en el monitor del maestro</td><td><span class="res ok">cumple</span></td></tr>
+        <tr><td class="nm">Lógica de control</td><td>Mover el potenciómetro y poner o quitar la bandeja</td><td>T = 24,3 °C y SP = 22,6 °C → ventilador 42 % (25 × 1,7). Sin bandeja → 0 %. T ≥ SP + 3 → alarma 1 y buzzer</td><td><span class="res ok">cumple</span></td></tr>
+        <tr><td class="nm">HMI</td><td>Tablero en <code>/ui</code>, botones AUTO/ON/OFF y deslizador</td><td>Valores en vivo, gráficas, cambio de modo confirmado por el maestro</td><td><span class="res ok">cumple</span></td></tr>
+        <tr><td class="nm">Telegram</td><td>Alarmas reales y comandos <code>/estado</code>, <code>/reporte</code>, <code>/ayuda</code></td><td>Alerta y normalizado automáticos; respuestas con datos del momento</td><td><span class="res ok">cumple</span></td></tr>
+        <tr><td class="nm">Almacenamiento y reporte</td><td><code>/reporte</code> y descarga del CSV</td><td>513 muestras, tabla mín/prom/máx y gráfico de T, SP, H y ventilador</td><td><span class="res ok">cumple</span></td></tr>
+        <tr><td class="nm">OPC UA</td><td>opcua-commander contra <code>opc.tcp://localhost:4840/UA/CamaraSecado</code></td><td>15 variables, suscripción con cambios en vivo y escritura de ModoVentilador</td><td><span class="res ok">cumple</span></td></tr>
+        <tr><td class="nm">Modbus TCP</td><td>QModMaster, función 03 (15 registros) y 06 (registro 13)</td><td>Valores iguales a la HMI, 0 errores; el buzzer sonó al escribir 1</td><td><span class="res ok">cumple</span></td></tr>
+        <tr><td class="nm">Falla A · esclavo 1</td><td>Soltar el cable B del esclavo 1 con bandeja dentro</td><td>Esclavo 1 "sin respuesta", esclavo 2 sigue en línea, ventilador al 100 % (modo seguro), alerta en Telegram, normalizado al reconectar</td><td><span class="res ok">cumple</span></td></tr>
+        <tr><td class="nm">Falla B · maestro</td><td>Quitar la alimentación del maestro</td><td>18:15:01 sin telemetría 15 s · 18:15:04 LWT "offline" · 18:16:52 "online" · 18:16:56 telemetría restablecida</td><td><span class="res ok">cumple</span></td></tr>
+        <tr><td class="nm">Hallazgo · bus bloqueado</td><td>Desconectar el USB del UNO R4</td><td>Cayeron los dos esclavos: el MAX485 del R4 siguió alimentado por el riel y con DE/RE flotando ocupó el bus. Mejora: resistencia de 10 kΩ de DE/RE a GND</td><td><span class="res wa">mejora propuesta</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ CÓDIGO ============ -->
+<section aria-labelledby="h-code">
+  <div class="sh">
+    <p class="eyebrow">Código</p>
+    <h2 id="h-code">Las partes que demuestran cada implementación</h2>
+    <p>Fragmentos copiados de los programas del proyecto, recortados a lo esencial.</p>
+  </div>
+  <div class="panel code">
+    <nav class="codenav" id="codenav" aria-label="Fragmentos de código"></nav>
+    <div class="codebody" id="codebody"></div>
+  </div>
+</section>
+
+<!-- ============ PREGUNTAS ============ -->
+<section aria-labelledby="h-qa">
+  <div class="sh">
+    <p class="eyebrow">Sustentación</p>
+    <h2 id="h-qa">Lo que probablemente pregunte la profesora</h2>
+  </div>
+  <div class="qtools"><button class="btn" id="qOpen">Abrir todas</button><button class="btn" id="qClose">Cerrar todas</button></div>
+  <div class="qa" id="qa">
+    <details class="panel"><summary>¿Con qué librería hicieron Modbus RTU?</summary><div class="ans">
+      <p>Con ninguna. Igual que en el laboratorio 10, lo programamos a mano en las tres placas. Hicimos cuatro cosas:</p>
+      <ol><li><b>Armar la trama</b>: dirección del esclavo, función (03 o 06), dirección del registro y cantidad o valor, todo en bytes alto/bajo.</li>
+      <li><b>Calcular el CRC-16 Modbus</b>: arranca en 0xFFFF, se hace XOR con cada byte y se desplaza 8 veces; cuando sale un 1 se aplica XOR con 0xA001. Se envía el byte bajo primero.</li>
+      <li><b>Manejar el MAX485</b>: DE/RE en alto para transmitir, en bajo para escuchar.</li>
+      <li><b>Validar la respuesta</b>: dirección, función, número de bytes y CRC. Si falla 3 veces seguidas, el esclavo queda "sin respuesta".</li></ol>
+      <p>Se pudo usar una librería como ModbusMaster, pero hacerlo a mano nos dio control de los tiempos (20 ms de silencio antes de cada orden, 150 ms de espera de respuesta), que fueron los que resolvieron las escrituras fallidas del laboratorio 10, y nos permite explicar cada byte.</p>
+    </div></details>
+    <details class="panel"><summary>¿Cómo sabe el esclavo que la trama terminó?</summary><div class="ans">
+      <p>Por silencio. El esclavo guarda bytes mientras lleguen y, cuando pasan 5 ms sin recibir nada, da la trama por terminada. Modbus RTU define 3,5 tiempos de carácter: a 9600 baudios un carácter de 11 bits dura 1,15 ms, así que 3,5 caracteres son unos 4 ms. Luego revisa que sea su ID y que el CRC coincida; si no, la descarta y en el monitor aparece "Trama Modbus con CRC incorrecto".</p>
+    </div></details>
+    <details class="panel"><summary>¿Por qué el maestro usa SoftwareSerial para RS485?</summary><div class="ans">
+      <p>El ATmega328P tiene un solo UART de hardware y en el UNO WiFi R3 ese UART es el que lo une con el ESP8266 (con los DIP 1 y 2). Por eso el bus RS485 va por <code>SoftwareSerial</code> en D10 (RX, desde RO) y D11 (TX, hacia DI). Los esclavos sí usan <code>Serial1</code> de hardware.</p>
+    </div></details>
+    <details class="panel"><summary>¿Cómo se comunican el ATmega328P y el ESP8266?</summary><div class="ans">
+      <p>Por UART a 9600 con un protocolo propio de texto, parecido a NMEA. Sube telemetría y baja órdenes:</p>
+      <div class="mono">$T,o1,t10,h10,bz,sp10,pot,dht,o2,bandeja,fan,contador,modo1,modo2,vman,alarma*CS
+$M,modo_buzzer,modo_ventilador,velocidad*CS</div>
+      <p>CS es el XOR de todos los caracteres entre <code>$</code> y <code>*</code>, escrito en hexadecimal. Si no coincide, la línea se descarta. Se eligió texto porque se puede leer directamente en el Monitor Serie para depurar.</p>
+    </div></details>
+    <details class="panel"><summary>¿Qué es la "última voluntad" (LWT) de MQTT y para qué la usaron?</summary><div class="ans">
+      <p>Al conectarse, el ESP8266 le deja al broker un mensaje guardado: tópico <code>secado/camara1/status</code>, texto <code>offline</code>, QoS 1 y retenido. Si el ESP se desconecta sin despedirse (se cae la energía o el WiFi), Mosquitto publica ese mensaje solo. Así Node-RED supo a las 18:15:04 que el maestro se había caído, además del vigilante que detecta 15 s sin datos.</p>
+    </div></details>
+    <details class="panel"><summary>¿Cómo implementaron OPC UA?</summary><div class="ans">
+      <p>Con la librería <b>node-opcua</b> (Node.js) cargada dentro de un nodo función de Node-RED. En el arranque del nodo se crea un <code>OPCUAServer</code> en el puerto 4840 con la ruta <code>/UA/CamaraSecado</code>, y en su espacio de direcciones creamos el objeto <b>CamaraSecado</b> con 15 variables tipadas (Double, Int32, Boolean, String).</p>
+      <ul><li>Cada variable tiene un <code>get</code> que lee el último dato de la planta en el momento en que el cliente pregunta.</li>
+      <li>Tres variables (ModoVentilador, VelocidadManual, ModoBuzzer) tienen además un <code>set</code>: valida el valor y publica la orden en MQTT. Si el valor es inválido responde <code>BadOutOfRange</code>.</li>
+      <li>El cliente (opcua-commander) navega el árbol, lee, escribe y se suscribe: el servidor le avisa cada cambio.</li></ul>
+      <p>La librería resuelve la codificación binaria de OPC UA y las sesiones; el modelo de información y la lógica de lectura y escritura son nuestros.</p>
+    </div></details>
+    <details class="panel"><summary>¿Cómo implementaron Modbus TCP?</summary><div class="ans">
+      <p>Con la librería <b>modbus-serial</b>, que trae un servidor TCP. Le pasamos un objeto con funciones: <code>getHoldingRegister(dirección)</code> devuelve el valor de la planta (por ejemplo, temperatura × 10 en el registro 0) y <code>setRegister(dirección, valor)</code> convierte las escrituras de los registros 11, 12 y 13 en órdenes MQTT. Escucha en el puerto 502 con Unit ID 1.</p>
+    </div></details>
+    <details class="panel"><summary>¿Qué diferencia hay entre Modbus RTU y Modbus TCP?</summary><div class="ans">
+      <ul><li><b>Medio</b>: RTU va por serie (RS485 aquí); TCP va por red IP en el puerto 502.</li>
+      <li><b>Cabecera</b>: RTU empieza con la dirección del esclavo; TCP antepone la cabecera MBAP de 7 bytes (transacción, protocolo, longitud, Unit ID).</li>
+      <li><b>Integridad</b>: RTU lleva CRC-16; TCP no, porque TCP/IP ya lo verifica.</li>
+      <li><b>Fin de trama</b>: RTU por silencio; TCP por el campo de longitud.</li>
+      <li><b>Igual en los dos</b>: los códigos de función (03, 06) y la forma de los datos.</li></ul>
+      <p>En la sección de tramas de esta página se ve la misma petición en los dos formatos.</p>
+    </div></details>
+    <details class="panel"><summary>¿Cómo funciona el bot de Telegram si no usaron una librería?</summary><div class="ans">
+      <p>Telegram ofrece una API HTTPS. Usamos dos métodos con el nodo <code>http request</code> de Node-RED:</p>
+      <ul><li><b>sendMessage</b>: un POST con JSON <code>{chat_id, text}</code> cada vez que una alarma aparece o se normaliza.</li>
+      <li><b>getUpdates</b>: cada 3 s preguntamos si hay mensajes nuevos (sondeo). Con el <code>offset</code> marcamos los ya leídos. Si llega <code>/estado</code> o <code>/reporte</code>, respondemos con sendMessage.</li></ul>
+      <p>El token lo da BotFather y el chat queda registrado con <code>/start</code>. Necesita internet en el PC.</p>
+    </div></details>
+    <details class="panel"><summary>¿Qué pasa si se cae un esclavo o el sensor?</summary><div class="ans">
+      <p>Tras 3 consultas sin respuesta, el maestro marca el esclavo como caído y activa su bit de alarma (4 para el esclavo 1, 8 para el esclavo 2). Si no hay medición confiable (esclavo 1 caído o DHT11 inválido) y hay bandeja dentro, el ventilador va al 100 %: es el modo seguro, porque sin saber la temperatura es mejor ventilar que dejar el producto sin control. Además cada esclavo tiene su propia protección: si pasan 10 s sin consultas del maestro, el Mega apaga el ventilador y el R4 calla el buzzer.</p>
+    </div></details>
+    <details class="panel"><summary>¿Por qué al desconectar el UNO R4 se cayeron los dos esclavos?</summary><div class="ans">
+      <p>El MAX485 del R4 se alimenta del riel de 5 V, que viene del Mega. Al quitar el USB, el R4 se apagó pero su MAX485 siguió encendido con los pines DE/RE y DI flotando. El transceptor quedó transmitiendo basura y ocupó el bus, así que el maestro tampoco pudo hablar con el Mega. Es una falla conocida de RS485. La solución es una resistencia de 10 kΩ entre DE/RE y GND en cada módulo, para que sin control quede en recepción, o alimentar cada MAX485 desde su propia placa.</p>
+    </div></details>
+    <details class="panel"><summary>¿Dónde se guardan los datos y cómo se genera el reporte?</summary><div class="ans">
+      <p>Node-RED escribe una fila cada 5 s en <code>C:\SECADO_DATOS\historial_AAAA-MM-DD.csv</code> (fecha, hora, temperatura, humedad, consigna, ventilador, bandeja, alarmas…) y los eventos en otro CSV. Al abrir <code>/reporte</code>, nuestro código lee el CSV del día, calcula mínimo, promedio y máximo, el porcentaje de tiempo con ventilador y alarmas, y dibuja el gráfico como SVG. <code>/historial.csv</code> descarga el archivo.</p>
+    </div></details>
+    <details class="panel"><summary>¿Qué le falta para una planta real?</summary><div class="ans">
+      <ul><li><b>Seguridad</b>: MQTT con usuario y TLS (puerto 8883), OPC UA con modo Sign&amp;Encrypt y certificados en lugar de anónimo, y el token de Telegram fuera del flujo.</li>
+      <li><b>Hardware</b>: resistencia de 10 kΩ en DE/RE, resistencias de terminación de 120 Ω en los extremos del bus si el cable es largo, y fuente de 5 V independiente.</li>
+      <li><b>Control</b>: histéresis en la alarma de temperatura para que no alterne cuando T queda justo en el límite, y un sensor más preciso que el DHT11 (±2 °C).</li></ul>
+    </div></details>
+  </div>
+</section>
+
+<!-- ============ DATOS ============ -->
+<section aria-labelledby="h-data">
+  <div class="sh">
+    <p class="eyebrow">Referencia</p>
+    <h2 id="h-data">Registros, variables y tópicos</h2>
+  </div>
+  <div class="datagrid">
+    <div class="panel tblwrap"><h3>Modbus RTU · esclavos</h3>
+      <table><thead><tr><th>Esclavo</th><th>Reg.</th><th>Dato</th><th>Acceso</th></tr></thead><tbody>
+        <tr><td>1 · R4</td><td>HR0</td><td>Temperatura × 10</td><td>L</td></tr>
+        <tr><td>1 · R4</td><td>HR1</td><td>Humedad × 10</td><td>L</td></tr>
+        <tr><td>1 · R4</td><td>HR2</td><td>Buzzer 0/1</td><td>L/E</td></tr>
+        <tr><td>1 · R4</td><td>HR3</td><td>Consigna × 10</td><td>L</td></tr>
+        <tr><td>1 · R4</td><td>HR4</td><td>Potenciómetro 0–1023</td><td>L</td></tr>
+        <tr><td>1 · R4</td><td>HR5</td><td>DHT11 válido 0/1</td><td>L</td></tr>
+        <tr><td>2 · Mega</td><td>HR0</td><td>Bandeja 0/1 (FC-51)</td><td>L</td></tr>
+        <tr><td>2 · Mega</td><td>HR1</td><td>Ventilador 0–100 %</td><td>L/E</td></tr>
+        <tr><td>2 · Mega</td><td>HR2</td><td>Contador de bandejas</td><td>L</td></tr>
+      </tbody></table></div>
+    <div class="panel tblwrap"><h3>Modbus TCP · servidor de Node-RED (Unit ID 1)</h3>
+      <table><thead><tr><th>Reg.</th><th>Dato</th><th>Reg.</th><th>Dato</th></tr></thead><tbody>
+        <tr><td>0</td><td>Temperatura × 10</td><td>8</td><td>Máscara de alarmas</td></tr>
+        <tr><td>1</td><td>Humedad × 10</td><td>9</td><td>Esclavo 1 en línea</td></tr>
+        <tr><td>2</td><td>Consigna × 10</td><td>10</td><td>Esclavo 2 en línea</td></tr>
+        <tr><td>3</td><td>Potenciómetro</td><td><b>11</b></td><td><b>Modo ventilador</b> (0 AUTO, 1 ON, 2 OFF) E</td></tr>
+        <tr><td>4</td><td>Ventilador %</td><td><b>12</b></td><td><b>Velocidad manual</b> 0–100 E</td></tr>
+        <tr><td>5</td><td>Bandeja 0/1</td><td><b>13</b></td><td><b>Modo buzzer</b> (0 AUTO, 1 ON, 2 OFF) E</td></tr>
+        <tr><td>6</td><td>Contador de bandejas</td><td>14</td><td>Datos vigentes 0/1</td></tr>
+        <tr><td>7</td><td>Buzzer 0/1</td><td></td><td></td></tr>
+      </tbody></table>
+      <p class="mut" style="font-size:.78rem;padding:8px 11px">QModMaster numera desde 1 (Base Addr 1): el registro 13 se escribe en la dirección 14.</p></div>
+    <div class="panel tblwrap"><h3>OPC UA · Objects › CamaraSecado (ns=1)</h3>
+      <table><thead><tr><th>Variable</th><th>Tipo</th><th>Acceso</th></tr></thead><tbody>
+        <tr><td>Temperatura · Humedad · Consigna</td><td>Double</td><td>Lectura</td></tr>
+        <tr><td>Potenciometro · VelocidadVentilador · ContadorBandejas · Alarmas</td><td>Int32</td><td>Lectura</td></tr>
+        <tr><td>BandejaPresente · Buzzer · Esclavo1EnLinea · Esclavo2EnLinea · DatosVigentes</td><td>Boolean</td><td>Lectura</td></tr>
+        <tr><td><b>ModoVentilador</b> · <b>ModoBuzzer</b> (AUTO, ON, OFF)</td><td>String</td><td>Lectura y escritura</td></tr>
+        <tr><td><b>VelocidadManual</b> (0–100)</td><td>Int32</td><td>Lectura y escritura</td></tr>
+      </tbody></table></div>
+    <div class="panel tblwrap"><h3>MQTT · tópicos (base secado/camara1)</h3>
+      <table><thead><tr><th>Tópico</th><th>Sentido</th><th>Contenido</th></tr></thead><tbody>
+        <tr><td><code>/telemetry</code></td><td>ESP → PC</td><td>JSON cada 1 s</td></tr>
+        <tr><td><code>/status</code></td><td>ESP → PC</td><td>online / offline (LWT, retenido, QoS 1)</td></tr>
+        <tr><td><code>/cmd/s1</code></td><td>PC → ESP</td><td>Modo buzzer: AUTO, ON, OFF</td></tr>
+        <tr><td><code>/cmd/s2</code></td><td>PC → ESP</td><td>Modo ventilador: AUTO, ON, OFF</td></tr>
+        <tr><td><code>/cmd/vel</code></td><td>PC → ESP</td><td>Velocidad manual 0–100</td></tr>
+        <tr><td><code>/ack</code></td><td>ESP → PC</td><td>Confirmación de cada orden</td></tr>
+      </tbody></table>
+      <p class="mut" style="font-size:.78rem;padding:8px 11px">Máscara de alarmas: 1 sobretemperatura (T ≥ SP + 3 °C) · 2 humedad ≥ 80 % · 4 esclavo 1 caído · 8 esclavo 2 caído · 16 dato del DHT11 inválido.</p></div>
+  </div>
+</section>
+
+<footer><span>Redes Industriales · Proyecto final · Cámara de secado de alimentos</span><span>Continuación del laboratorio 10 (red maestro-esclavo WiFi, MQTT y RS485)</span></footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const hx=n=>n.toString(16).toUpperCase().padStart(2,"0");
+function crc16(arr){let c=0xFFFF;for(const x of arr){c^=x;for(let b=0;b<8;b++)c=(c&1)?(c>>1)^0xA001:(c>>1);}return [c&0xFF,c>>8];}
+function xorCS(s){let c=0;for(const ch of s)c^=ch.charCodeAt(0);return hx(c);}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+/* ================= FICHAS ================= */
+const P={
+gpio:{n:"E/S de campo",c:"--p-gpio",capa:"Señales eléctricas · digital, analógica, PWM y un hilo",how:"mix",howT:"Mixto · librería DHT + funciones nativas",
+ tramo:"Sensores y actuadores ↔ UNO R4 y Mega",file:"esclavo1_r4_secado.ino · esclavo2_mega_secado.ino",
+ pts:["<b>Entrada analógica</b>: potenciómetro en A0, <code>analogRead</code> de 10 bits (0–1023), filtro 0,8/0,2 y escala a consigna 15–35 °C.","<b>Entrada digital</b>: FC-51 en D2, activo en bajo, antirrebote de 3 lecturas iguales cada 10 ms y contador de bandejas.","<b>Sensor digital</b>: DHT11 en D4 con la librería DHT de Adafruit; se valida el rango y 3 fallos seguidos marcan el dato inválido.","<b>Salida analógica</b>: ventilador en D6 por PWM (<code>analogWrite</code>) con transistor 2N2222; mínimo 35 % e impulso de 300 ms al arrancar.","<b>Salida digital</b>: buzzer en D6 del R4 con <code>tone</code>, patrón 600 Hz → 900 Hz → pausa, sin bloquear el programa."],
+ ex:"T=24.6 H=55.0 SP=22.5 POT=385 DHT=ok BZ=0\nFC-51: BANDEJA DETECTADA | bandejas = 2",exl:"Monitor serie de los esclavos",
+ say:"Solo el DHT11 usa librería, porque su protocolo de un hilo tiene tiempos de microsegundos. Lo demás son funciones nativas de Arduino con lógica nuestra: filtro, antirrebote, contador y arranque del motor."},
+rs485:{n:"RS485",c:"--p-rs485",capa:"Capa física · diferencial, half-duplex, multipunto",how:"hand",howT:"A mano · control de DE/RE",
+ tramo:"MAX485 del maestro ↔ MAX485 de los esclavos",file:"enviarTrama() en las tres placas",
+ pts:["Los tres MAX485 comparten las líneas A y B en la protoboard y la GND común.","Half-duplex: solo uno habla a la vez. Por eso DE y RE van puenteados al pin D8: <b>HIGH transmite</b>, <b>LOW escucha</b>.","9600 baudios, 8 bits, sin paridad, 1 bit de parada (8N1).","Maestro por <code>SoftwareSerial(10, 11)</code>; esclavos por <code>Serial1</code> de hardware.","Se espera a que salga el último byte (<code>flush</code> en los esclavos) antes de soltar DE/RE."],
+ ex:"digitalWrite(DE_RE, HIGH);  // hablar\nrs.write(trama, n);\ndelayMicroseconds(500);\ndigitalWrite(DE_RE, LOW);   // escuchar",exl:"Lo que hace el maestro al enviar",
+ say:"RS485 es solo la parte eléctrica: transmite por diferencia de voltaje entre A y B, por eso aguanta ruido y distancia. Sobre ese cable viaja Modbus RTU."},
+modbus:{n:"Modbus RTU",c:"--p-modbus",capa:"Aplicación · maestro-esclavo, binario, CRC-16",how:"hand",howT:"A mano · sin librería",
+ tramo:"ATmega328P (maestro) ↔ UNO R4 (ID 1) y Mega (ID 2)",file:"crc16 · modbusLeer · modbusEscribir · atender",
+ pts:["Cada segundo: función <b>03</b> al esclavo 1 (6 registros) y al esclavo 2 (3 registros).","Función <b>06</b> solo cuando cambia la orden: HR1 del Mega (ventilador) o HR2 del R4 (buzzer).","CRC-16 con polinomio 0xA001, inicio 0xFFFF, byte bajo primero.","20 ms de silencio antes de cada orden y 150 ms de espera por la respuesta; 3 fallos seguidos = esclavo caído.","El esclavo detecta fin de trama con 5 ms sin bytes y responde excepción (función + 0x80, código 02) si piden un registro que no existe."],
+ ex:"→ 01 03 00 00 00 06 C5 C8\n← 01 03 0C 00 F6 02 26 00 00 00 E1 01 81 00 01 B1 52\n→ 02 06 00 01 00 34 D9 EE   (ventilador 52 %)\n← 02 06 00 01 00 34 D9 EE   (eco)",exl:"Tramas reales del bus",
+ say:"No usamos librería: armamos los bytes, calculamos el CRC y validamos las respuestas nosotros mismos. Así controlamos los tiempos del bus, que fue lo que resolvió las escrituras fallidas del laboratorio 10."},
+uart:{n:"UART $T / $M",c:"--p-uart",capa:"Enlace serie interno · texto ASCII con checksum",how:"hand",howT:"A mano · protocolo propio",
+ tramo:"ATmega328P ↔ ESP8266 dentro del UNO WiFi (DIP 1 y 2)",file:"enviarTelemetria · procesarLinea · leerESP",
+ pts:["9600 baudios por el UART de hardware que une los dos chips de la placa.","<code>$T</code> sube 15 números: estado de esclavos, T, H, buzzer, consigna, potenciómetro, DHT, bandeja, ventilador, contador, modos y alarmas.","<code>$M</code> baja 3 números: modo del buzzer, modo del ventilador y velocidad manual.","Checksum: XOR de todos los caracteres entre <code>$</code> y <code>*</code>, en 2 dígitos hexadecimales. Si no coincide se descarta la línea.","Se arma con <code>snprintf</code> y se lee con <code>sscanf</code>."],
+ ex:"$T,1,246,550,0,225,385,1,1,1,52,2,0,0,100,0*77\n$M,0,0,100*50",exl:"Líneas reales",
+ say:"Es un protocolo nuestro inspirado en NMEA de los GPS: texto legible en el Monitor Serie, con inicio $, campos separados por comas y checksum XOR al final."},
+wifi:{n:"WiFi 802.11",c:"--p-wifi",capa:"Red inalámbrica · 2,4 GHz, modo estación",how:"lib",howT:"Librería · ESP8266WiFi",
+ tramo:"ESP8266 ↔ hotspot «isaack» ↔ computador",file:"wifiConfigInicial · wifiBegin",
+ pts:["Librería ESP8266WiFi del núcleo ESP8266 3.1.2 para Arduino.","Modo estación (cliente). Antes de conectar busca la red y se amarra a su canal y BSSID.","Sin ahorro de energía y modo 802.11g para una conexión más estable.","LED azul: parpadeo rápido = buscando WiFi, lento = buscando el broker, fijo = todo bien.","Durante las pruebas la señal estuvo entre −41 y −71 dBm."],
+ ex:"SSID: isaack · IP del broker: 10.86.163.22 · RSSI −44 dBm",exl:"Conexión en la prueba",
+ say:"El WiFi lo maneja la librería del ESP8266. Nosotros solo elegimos el modo, el canal y la potencia, y reconectamos si se cae."},
+mqtt:{n:"MQTT + JSON",c:"--p-mqtt",capa:"Aplicación · publicar/suscribir sobre TCP 1883",how:"lib",howT:"Librería · PubSubClient + ArduinoJson",
+ tramo:"ESP8266 → Mosquitto → Node-RED (y órdenes de vuelta)",file:"maestro_esp8266_secado.ino · pestaña 1 de Node-RED",
+ pts:["Cliente <b>PubSubClient 2.8</b> en el ESP8266; buffer ampliado a 512 bytes para el JSON.","JSON armado con <b>ArduinoJson 7</b> (<code>serializeJson</code>).","Broker <b>Mosquitto</b> en el PC, puerto 1883, acceso anónimo en la red local.","Última voluntad: <code>status = offline</code>, retenida y QoS 1; al conectar publica <code>online</code>.","Suscripción a <code>secado/camara1/cmd/#</code> para recibir órdenes y confirmación en <code>/ack</code>."],
+ ex:'secado/camara1/telemetry\n{"atmega":true,"s1":{"online":true,"temp":24.6,"hum":55,"sp":22.5,"pot":385,"dht":true,"buzzer":0,"mode":"AUTO"},"s2":{"online":true,"tray":1,"count":2,"fan":52,"mode":"AUTO","vman":100},"alarm":0,"rssi":-44,"uptime":812}',exl:"Mensaje publicado cada 1 s",
+ say:"MQTT desacopla: el ESP8266 publica sin saber quién escucha, y Node-RED se suscribe. La librería maneja la conexión; nosotros definimos tópicos, formato JSON y LWT."},
+ws:{n:"HMI",c:"--p-ws",capa:"HTTP + WebSocket · navegador",how:"lib",howT:"Librería · node-red-dashboard 3.6.6",
+ tramo:"Node-RED → navegador (http://localhost:1880/ui)",file:"Pestaña 1 · Adquisición, HMI y control",
+ pts:["Indicadores de temperatura, humedad, consigna y ventilador; gráficas de tendencia.","Tabla de estado (enlace, esclavos, DHT, bandeja), alarmas activas y eventos recientes.","Botones AUTO/ON/OFF y deslizador: cada uno publica la orden por MQTT.","El navegador recibe las actualizaciones por WebSocket sin recargar la página.","Una ventana emergente avisa cada alarma, igual que Telegram."],
+ ex:"http://localhost:1880/ui\nhttp://10.86.163.22:1880/ui  (desde el celular en la misma red)",exl:"Dirección",
+ say:"La HMI está hecha con el dashboard de Node-RED. Los nodos ponen los controles; lo que muestra cada uno y las reglas de alarma las programamos en nodos función."},
+http:{n:"Historial y reporte",c:"--p-http",capa:"Archivos CSV + HTTP GET",how:"hand",howT:"A mano · funciones de Node-RED con fs",
+ tramo:"Node-RED → disco C:\\SECADO_DATOS → navegador",file:"Pestaña 2 · Almacenamiento y reporte",
+ pts:["Cada 5 s una fila en <code>historial_AAAA-MM-DD.csv</code>; alertas y órdenes en <code>eventos_AAAA-MM-DD.csv</code>.","<code>GET /reporte</code>: nuestro código lee el CSV, calcula mín/prom/máx y dibuja el gráfico como SVG.","<code>GET /historial.csv</code>: descarga el archivo del día.","Resumen del día cada 30 s para la HMI y para <code>/reporte</code> de Telegram.","Los CSV abren directo en Excel (separador y BOM UTF-8)."],
+ ex:"Periodo 17:10:30 a 17:53:19 · 513 muestras\nTemperatura 25,0 / 25,6 / 26,9 °C\nVentilador en marcha 9 % del tiempo · 13 alertas",exl:"Reporte generado en la prueba",
+ say:"El almacenamiento no usa base de datos: son CSV diarios escritos con el módulo fs de Node.js. El reporte en texto y gráfico lo genera nuestro código."},
+tg:{n:"Telegram",c:"--p-tg",capa:"HTTPS · REST con JSON (Bot API)",how:"hand",howT:"A mano · nodos http request",
+ tramo:"Node-RED → api.telegram.org → celular",file:"Pestaña 3 · Alertas Telegram",
+ pts:["Sin librería de Telegram: solo llamadas HTTPS desde el nodo <code>http request</code>.","<code>sendMessage</code> (POST con <code>chat_id</code> y <code>text</code>) cuando una alarma aparece o se normaliza.","<code>getUpdates</code> cada 3 s con <code>offset</code> para leer solo mensajes nuevos.","Comandos: <code>/start</code> registra el chat, <code>/estado</code>, <code>/reporte</code> y <code>/ayuda</code>.","Un candado evita dos consultas al mismo tiempo."],
+ ex:"⚠️ ALERTA - Cámara de secado\n• Sobretemperatura (T ≥ consigna + 3 °C)\nT: 25.1 °C | H: 52 % | Consigna: 19.3 °C\nVentilador: 100 % | Bandeja: sí",exl:"Alerta recibida a las 5:16 p. m.",
+ say:"El bot funciona con la API web de Telegram. Node-RED hace peticiones HTTPS: una para enviar y otra que pregunta cada 3 s si escribimos algo."},
+opcua:{n:"OPC UA",c:"--p-opcua",capa:"Cliente-servidor · binario UA TCP · puerto 4840",how:"lib",howT:"Librería · node-opcua",
+ tramo:"Servidor en Node-RED → cliente opcua-commander",file:"Pestaña 4 · nodo Servidor OPC UA",
+ pts:["Endpoint <code>opc.tcp://IP:4840/UA/CamaraSecado</code>, modo de seguridad None y usuario anónimo para el laboratorio.","Modelo de información propio: objeto <b>CamaraSecado</b> en Objects con 15 variables tipadas y descripción.","12 variables de lectura con <code>get</code> que lee la planta al momento.","3 escribibles (ModoVentilador, VelocidadManual, ModoBuzzer) con <code>set</code> que valida y publica la orden MQTT; si no es válida responde BadOutOfRange.","El cliente navega, lee, escribe y se suscribe (monitored items)."],
+ ex:"ns=1;s=Temperatura      25.000\nns=1;s=Consigna         33.700\nns=1;s=BandejaPresente  false\nwrite ns=1;s=ModoVentilador = \"ON\"  → Good",exl:"opcua-commander durante la prueba",
+ say:"La librería node-opcua implementa el protocolo completo; nosotros creamos el servidor, el árbol de variables con sus tipos y lo que pasa al leer o escribir cada una."},
+mbtcp:{n:"Modbus TCP",c:"--p-mbtcp",capa:"Cliente-servidor · TCP 502 · cabecera MBAP",how:"lib",howT:"Librería · modbus-serial",
+ tramo:"Servidor en Node-RED → cliente QModMaster",file:"Pestaña 4 · nodo Servidor Modbus TCP",
+ pts:["<code>ServerTCP</code> de modbus-serial en 0.0.0.0:502 con Unit ID 1.","15 holding registers que se calculan en el momento de cada lectura (función 03).","Escritura (función 06) en los registros 11, 12 y 13; cualquier otra se ignora con aviso.","Valores con decimales se envían × 10 (257 = 25,7 °C), igual que en el bus RTU.","Mismo PDU que Modbus RTU; cambia el empaque (MBAP, sin CRC)."],
+ ex:"03 → 256 500 273 627 0 0 21 0 0 1 1 0 0 0 1\n06 → registro 13 = 1  (buzzer ON)",exl:"QModMaster durante la prueba",
+ say:"Usamos la librería modbus-serial como servidor TCP. Le dimos una función que responde cada registro con el dato de la planta y otra que convierte las escrituras en órdenes."}
+};
+const HOW={hand:"hand",lib:"lib",mix:"mix"};
+const sch=$("#sch"), ficha=$("#ficha");
+function show(k){
+  $$("#chips .chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===k)));
+  sch.classList.toggle("focus",!!k);
+  sch.querySelectorAll("[data-p]").forEach(g=>{
+    const on=k&&g.dataset.p.split(" ").includes(k);
+    g.classList.toggle("on",!!on);
+    if(on) g.style.setProperty("--pc","var("+P[k].c+")"); else g.style.removeProperty("--pc");
+  });
+  if(!k){ficha.style.removeProperty("--pc");
+    ficha.innerHTML='<p class="eyebrow">Ficha del protocolo</p><h3>Elige un protocolo</h3><p class="mut" style="font-size:.92rem">Toca cualquiera de los botones de arriba. El esquema resalta su recorrido y aquí aparece cómo se implementó: librería o código propio, archivo, puntos clave, un mensaje real y la respuesta corta para la sustentación.</p><p style="font-size:.9rem">Resumen: <span class="how hand">a mano</span> RS485, Modbus RTU, UART $T/$M, historial y Telegram. <span class="how lib">librería</span> WiFi, MQTT, HMI, OPC UA y Modbus TCP.</p>';return;}
+  const p=P[k];
+  ficha.style.setProperty("--pc","var("+p.c+")");
+  ficha.innerHTML='<div class="top2"><div><p class="capa">'+p.capa+'</p><h3>'+p.n+'</h3></div><span class="how '+HOW[p.how]+'">'+p.howT+'</span></div>'+
+   '<dl><dt>Tramo</dt><dd>'+p.tramo+'</dd><dt>Código</dt><dd><code>'+p.file+'</code></dd></dl>'+
+   '<ul>'+p.pts.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+   '<div class="livebox"><span class="lb">'+p.exl+'</span>'+esc(p.ex)+'</div>'+
+   '<div class="say"><b>Si te preguntan</b>'+p.say+'</div>';
+}
+$$("#chips .chip").forEach(b=>b.addEventListener("click",()=>show(b.getAttribute("aria-pressed")==="true"?null:b.dataset.k)));
+show("modbus");
+
+/* ================= TRAMAS ================= */
+const REGS={1:[["HR0","Temperatura × 10"],["HR1","Humedad × 10"],["HR2","Buzzer 0/1"],["HR3","Consigna × 10"],["HR4","Potenciómetro"],["HR5","DHT11 válido"]],
+            2:[["HR0","Bandeja 0/1"],["HR1","Ventilador %"],["HR2","Contador de bandejas"]]};
+const SAMPLE={1:[246,550,0,225,385,1],2:[1,52,2]};
+const WRITABLE={1:[2],2:[1]};
+const F={slave:1,fn:3,reg:0,qty:6,val:52};
+function seg(id,cb){const el=$(id);el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));cb(+b.dataset.v);});}
+function setSeg(id,v){$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.v===v)));}
+function fillRegs(){const s=$("#fReg");const list=REGS[F.slave];
+  s.innerHTML=list.map((r,i)=>{const dis=F.fn===6&&!WRITABLE[F.slave].includes(i);return '<option value="'+i+'"'+(dis?' disabled':'')+'>'+r[0]+' · '+r[1]+(dis?' (solo lectura)':'')+'</option>';}).join("");
+  if(F.fn===6&&!WRITABLE[F.slave].includes(F.reg))F.reg=WRITABLE[F.slave][0];
+  if(F.reg>=list.length)F.reg=0;
+  s.value=String(F.reg);}
+function byteHTML(v,cls,lab){return '<span class="b '+cls+'">'+hx(v)+'<small>'+lab+'</small></span>';}
+function renderFrame(){
+  const list=REGS[F.slave];
+  const maxQ=list.length-F.reg; const q=$("#fQty"); q.max=maxQ; if(F.qty>maxQ)F.qty=maxQ; if(F.qty<1)F.qty=1; q.value=F.qty; $("#fQtyO").textContent=F.qty;
+  $("#fQtyBox").hidden=F.fn!==3; $("#fValBox").hidden=F.fn!==6;
+  const isBz=F.slave===1; const vr=$("#fVal"); vr.max=isBz?1:100; if(F.val>+vr.max)F.val=+vr.max; vr.value=F.val; $("#fValO").textContent=F.val;
+  $("#fValHint").textContent=isBz?"0 = buzzer apagado · 1 = buzzer sonando":"0 a 100 % de velocidad del ventilador";
+  const a=F.reg, d=F.fn===3?F.qty:F.val;
+  const body=[F.slave,F.fn,a>>8,a&255,d>>8,d&255]; const c=crc16(body);
+  const lab2=F.fn===3?["cant. alto","cant. bajo"]:["valor alto","valor bajo"];
+  $("#rtuReq").innerHTML=byteHTML(body[0],"k-id","esclavo")+byteHTML(body[1],"k-fn","función")+byteHTML(body[2],"k-ad","reg. alto")+byteHTML(body[3],"k-ad","reg. bajo")+byteHTML(body[4],"k-dt",lab2[0])+byteHTML(body[5],"k-dt",lab2[1])+byteHTML(c[0],"k-crc","CRC bajo")+byteHTML(c[1],"k-crc","CRC alto");
+  $("#rtuLen").textContent="8 bytes";
+  $("#rtuExp").innerHTML=F.fn===3
+    ?'Pide al esclavo <b>'+F.slave+'</b> leer <b>'+F.qty+'</b> registro'+(F.qty>1?'s':'')+' desde <b>'+list[a][0]+'</b> ('+list[a][1]+'). El CRC <b>'+hx(c[0])+' '+hx(c[1])+'</b> se calcula sobre los 6 bytes anteriores y se envía con el byte bajo primero.'
+    :'Ordena al esclavo <b>'+F.slave+'</b> escribir <b>'+F.val+'</b> en <b>'+list[a][0]+'</b> ('+list[a][1]+'). El CRC <b>'+hx(c[0])+' '+hx(c[1])+'</b> protege la trama.';
+  let rsp;
+  if(F.fn===3){const vals=SAMPLE[F.slave].slice(a,a+F.qty);rsp=[F.slave,3,2*F.qty];vals.forEach(v=>{rsp.push(v>>8,v&255);});
+    const rc=crc16(rsp);
+    let h=byteHTML(rsp[0],"k-id","esclavo")+byteHTML(3,"k-fn","función")+byteHTML(rsp[2],"k-ad","n.º bytes");
+    vals.forEach((v,i)=>{h+=byteHTML(v>>8,"k-dt",list[a+i][0]+" alto")+byteHTML(v&255,"k-dt",list[a+i][0]+" bajo");});
+    h+=byteHTML(rc[0],"k-crc","CRC bajo")+byteHTML(rc[1],"k-crc","CRC alto");
+    $("#rtuRsp").innerHTML=h;$("#rspLen").textContent=(rsp.length+2)+" bytes";
+    $("#rspExp").innerHTML="Con valores de ejemplo de la prueba: "+vals.map((v,i)=>"<b>"+list[a+i][0]+"</b> = "+v+(list[a+i][1].includes("× 10")?" ("+(v/10).toFixed(1).replace(".",",")+")":"")).join(" · ")+". El maestro solo acepta la respuesta si el ID, la función, el n.º de bytes y el CRC coinciden; si no, cuenta un fallo.";
+  }else{
+    $("#rtuRsp").innerHTML=byteHTML(body[0],"k-id","esclavo")+byteHTML(body[1],"k-fn","función")+byteHTML(body[2],"k-ad","reg. alto")+byteHTML(body[3],"k-ad","reg. bajo")+byteHTML(body[4],"k-dt","valor alto")+byteHTML(body[5],"k-dt","valor bajo")+byteHTML(c[0],"k-crc","CRC bajo")+byteHTML(c[1],"k-crc","CRC alto");
+    $("#rspLen").textContent="8 bytes";
+    $("#rspExp").innerHTML="En la función 06 el esclavo responde con el <b>eco</b> exacto de la orden. Si el registro no se puede escribir, responde una excepción: función "+hx(F.fn|0x80)+" y código 02 (dirección ilegal).";
+  }
+  const pdu=[F.fn,a>>8,a&255,d>>8,d&255];
+  const tcp=[0,1,0,0,0,pdu.length+1,1];
+  $("#tcpReq").innerHTML=byteHTML(0,"k-mbap","trans. alto")+byteHTML(1,"k-mbap","trans. bajo")+byteHTML(0,"k-mbap","protocolo")+byteHTML(0,"k-mbap","protocolo")+byteHTML(0,"k-mbap","long. alto")+byteHTML(6,"k-mbap","long. bajo")+byteHTML(1,"k-mbap","Unit ID")+'<span class="sep">|</span>'+
+    byteHTML(pdu[0],"k-fn","función")+byteHTML(pdu[1],"k-ad","reg. alto")+byteHTML(pdu[2],"k-ad","reg. bajo")+byteHTML(pdu[3],"k-dt",lab2[0])+byteHTML(pdu[4],"k-dt",lab2[1]);
+  $("#tcpLen").textContent="7 de cabecera + 5 de PDU · sin CRC";
+}
+seg("#fSlave",v=>{F.slave=v;F.reg=F.fn===6?WRITABLE[v][0]:0;F.qty=REGS[v].length;F.val=v===1?1:52;fillRegs();renderFrame();});
+seg("#fFn",v=>{F.fn=v;if(v===6){F.reg=WRITABLE[F.slave][0];F.val=F.slave===1?1:52;}fillRegs();renderFrame();});
+$("#fReg").addEventListener("change",e=>{F.reg=+e.target.value;F.qty=REGS[F.slave].length-F.reg;renderFrame();});
+$("#fQty").addEventListener("input",e=>{F.qty=+e.target.value;renderFrame();});
+$("#fVal").addEventListener("input",e=>{F.val=+e.target.value;renderFrame();});
+$$("[data-ex]").forEach(b=>b.addEventListener("click",()=>{
+  const ex={r1:[1,3,0,6,0],r2:[2,3,0,3,0],fan:[2,6,1,1,52],bz:[1,6,2,1,1]}[b.dataset.ex];
+  [F.slave,F.fn,F.reg,F.qty,F.val]=ex; setSeg("#fSlave",F.slave); setSeg("#fFn",F.fn); fillRegs(); renderFrame();}));
+fillRegs();renderFrame();
+
+/* ================= SIMULADOR ================= */
+const KP=25,DELTA=30,H_VENT=700,VEL_H=60,H_AL=800,PWM_MIN=35;
+const S={m1:0,m2:0,prevFan:52};
+seg("#sM1",v=>{S.m1=v;sim();}); seg("#sM2",v=>{S.m2=v;sim();});
+["#sT","#sPot","#sH","#sV","#sTray","#fS1","#fS2","#fDht"].forEach(id=>$(id).addEventListener("input",sim));
+const MODO=["AUTO","ON","OFF"];
+const f1=x=>(x/10).toFixed(1).replace(".",",");
+function sim(){
+  const t10=Math.round(+$("#sT").value*10), pot=+$("#sPot").value, h10=Math.round(+$("#sH").value)*10, vman=+$("#sV").value;
+  const sp10=Math.round((15+20*pot/1023)*10);
+  const tray=$("#sTray").checked, o1=!$("#fS1").checked, o2=!$("#fS2").checked, dhtOk=!$("#fDht").checked;
+  $("#sTo").textContent=f1(t10)+" °C"; $("#sPoto").textContent=pot; $("#sHo").textContent=(h10/10)+" %"; $("#sVo").textContent=vman+" %";
+  $("#sSPo").textContent="Consigna = 15 + 20 × "+pot+" / 1023 = "+f1(sp10)+" °C";
+  const valido=o1&&dhtOk&&t10>=0&&t10<=500&&h10>=50&&h10<=950;
+  let al=0; if(!o1)al|=4; if(!o2)al|=8; if(o1&&!valido)al|=16;
+  if(valido){if(t10>=sp10+DELTA)al|=1; if(h10>=H_AL)al|=2;}
+  const why=[];
+  let auto;
+  if(!tray){auto=0;why.push("Sin bandeja dentro: la condición de operación deja el ventilador en 0 %.");}
+  else if(!valido){auto=100;why.push("Hay bandeja pero no hay medición confiable: <b>modo seguro</b>, ventilador al 100 %.");}
+  else{let v=Math.trunc(KP*(t10-sp10)/10);
+    why.push("Control proporcional: 25 × ("+f1(t10)+" − "+f1(sp10)+") = "+(KP*(t10-sp10)/10).toFixed(1).replace(".",",")+" → "+Math.max(0,Math.min(100,v))+" %.");
+    if(v<0)v=0; if(v>100)v=100;
+    if(h10>=H_VENT&&v<VEL_H){v=VEL_H;why.push("Humedad ≥ 70 %: se ventila al menos al 60 %.");}
+    auto=v;}
+  const want=S.m2===1?vman:S.m2===2?0:auto;
+  if(S.m2!==0)why.push("Ventilador en modo <b>"+MODO[S.m2]+"</b> por orden del operador: se ignora el cálculo automático ("+auto+" %).");
+  let fan, pwm;
+  if(!o2){fan=null;why.push("El esclavo 2 no responde: el maestro no puede escribir. El Mega apaga su ventilador solo a los 10 s sin consultas.");}
+  else fan=want;
+  const bzAlarm=!!(al&(1|2|8|16));
+  const bzWant=S.m1===1?1:S.m1===2?0:(bzAlarm?1:0);
+  let bz=o1?bzWant:null;
+  if(!o1)why.push("El esclavo 1 no responde: no se puede mandar el buzzer. El R4 lo calla solo a los 10 s sin consultas.");
+  else if(S.m1===0&&bzAlarm)why.push("Buzzer en AUTO y hay alarma sonora (bits 1, 2, 8 o 16): suena.");
+  else if(S.m1===0&&al===4)why.push("La alarma 4 (esclavo 1 caído) no hace sonar el buzzer, porque el buzzer está en ese mismo esclavo.");
+
+  // salidas
+  const mF=$("#mFan");
+  if(fan===null){$("#vFan").innerHTML="—";$("#bFan").style.width="0";$("#vFanS").textContent="sin comunicación";mF.className="met al";}
+  else{$("#vFan").innerHTML=fan+"<small> %</small>";$("#bFan").style.width=fan+"%";$("#vFanS").textContent=S.m2===0?(tray&&!valido?"modo seguro":"automático"):"modo "+MODO[S.m2];mF.className="met"+(tray&&!valido&&S.m2===0?" al":"");}
+  if(fan===null){pwm=0;$("#vPwmS").textContent="apagado por su timeout de 10 s";}
+  else{pwm=fan>0&&fan<PWM_MIN?PWM_MIN:fan;$("#vPwmS").textContent=fan>0&&fan<PWM_MIN?"sube al mínimo de 35 % para que gire":fan>0?"arranca con 300 ms al 100 %":"detenido";}
+  $("#vPwm").innerHTML=pwm+"<small> %</small>";
+  const mB=$("#mBz");
+  if(bz===null){$("#vBz").textContent="—";$("#vBzS").textContent="sin comunicación";mB.className="met al";}
+  else{$("#vBz").textContent=bz?"sonando":"apagado";$("#vBzS").textContent="modo "+MODO[S.m1];mB.className="met"+(bz?" al":"");}
+  $("#vAl").textContent=al; $("#vAlS").textContent=al?"bits activos abajo":"sin alarmas"; $("#mAl").className="met"+(al?" al":" okk");
+  const BITS=[[1,"1 · sobretemperatura"],[2,"2 · humedad alta"],[4,"4 · esclavo 1 caído"],[8,"8 · esclavo 2 caído"],[16,"16 · dato inválido"]];
+  $("#bits").innerHTML=BITS.map(b=>'<span class="'+(al&b[0]?"on":"")+'">'+b[1]+'</span>').join("");
+  if(valido&&!(al&1))why.push("Sin sobretemperatura: T está "+((sp10+DELTA-t10)/10).toFixed(1).replace(".",",")+" °C por debajo del umbral (consigna + 3 °C).");
+  $("#why").innerHTML="<b>Por qué</b><ul>"+why.map(x=>"<li>"+x+"</li>").join("")+"</ul>";
+  // trama $T
+  const fanRep=fan===null?S.prevFan:fan;
+  const body=["T",o1?1:0,o1?t10:246,o1?h10:550,bz===null?0:bz,o1?sp10:225,o1?pot:385,dhtOk?1:0,o2?1:0,tray?1:0,fanRep,2,S.m1,S.m2,vman,al].join(",");
+  $("#tLine").textContent="$"+body+"*"+xorCS(body);
+  // escritura
+  if(fan===null){$("#wLine").textContent="Ninguna: el esclavo 2 no responde, el maestro sigue preguntando cada segundo con la función 03.";}
+  else{const fr=[2,6,0,1,0,fan],c=crc16(fr);$("#wLine").textContent=fr.concat(c).map(hx).join(" ")+"   → HR1 del Mega = "+fan+" %  (solo se envía si cambió respecto al valor anterior)";S.prevFan=fan;}
+}
+sim();
+
+/* ================= CÓDIGO ================= */
+const CODE=[
+ {g:"A mano",k:"crc",t:"CRC-16 Modbus",f:"maestro_atmega328p_secado.ino (igual en los esclavos)",d:"El corazón del Modbus RTU hecho a mano. Se recorre cada byte y cada bit; cuando sale un 1 se aplica el polinomio reflejado 0xA001.",
+  s:`<span class="k">uint16_t</span> <span class="n">crc16</span>(<span class="k">const uint8_t</span>* d, size_t n) {
+  <span class="k">uint16_t</span> c = <span class="n">0xFFFF</span>;
+  <span class="k">for</span> (size_t i = 0; i &lt; n; i++) {
+    c ^= d[i];
+    <span class="k">for</span> (<span class="k">int</span> b = 0; b &lt; 8; b++) c = (c &amp; 1) ? (c &gt;&gt; 1) ^ <span class="n">0xA001</span> : (c &gt;&gt; 1);
+  }
+  <span class="k">return</span> c;            <span class="c">// se envía primero c &amp; 0xFF y luego c &gt;&gt; 8</span>
+}`},
+ {g:"A mano",k:"leer",t:"Función 03 en el maestro",f:"maestro_atmega328p_secado.ino",d:"Arma la petición, la envía por RS485 y valida la respuesta byte por byte antes de aceptar los datos.",
+  s:`<span class="k">bool</span> <span class="n">modbusLeer</span>(<span class="k">uint8_t</span> id, <span class="k">uint16_t</span> dir, <span class="k">uint8_t</span> cant, <span class="k">int16_t</span>* out) {
+  <span class="k">uint8_t</span> q[8] = {id, 3, (<span class="k">uint8_t</span>)(dir &gt;&gt; 8), (<span class="k">uint8_t</span>)dir, 0, cant};
+  enviarTrama(q, 6);                          <span class="c">// agrega CRC, 20 ms de silencio, DE/RE</span>
+  <span class="k">uint8_t</span> r[32];
+  size_t esperado = 5 + 2 * cant;
+  <span class="k">if</span> (recibir(r, esperado) != esperado) <span class="k">return false</span>;      <span class="c">// 150 ms máximo</span>
+  <span class="k">if</span> (r[0] != id || r[1] != 3 || r[2] != 2 * cant || !crcOk(r, esperado)) <span class="k">return false</span>;
+  <span class="k">for</span> (<span class="k">uint8_t</span> i = 0; i &lt; cant; i++) out[i] = (<span class="k">int16_t</span>)((r[3 + 2*i] &lt;&lt; 8) | r[4 + 2*i]);
+  <span class="k">return true</span>;
+}`},
+ {g:"A mano",k:"esclavo",t:"Esclavo: fin de trama y respuesta",f:"esclavo1_r4_secado.ino",d:"El esclavo junta bytes hasta 5 ms de silencio, revisa ID y CRC, y responde lectura, eco de escritura o excepción.",
+  s:`<span class="k">if</span> (rs.available()) {                    <span class="c">// recibir una trama (fin = 5 ms sin bytes)</span>
+  uint32_t last = millis();
+  <span class="k">while</span> (millis() - last &lt; 5) { <span class="k">if</span> (rs.available()) { b[n++] = rs.read(); last = millis(); } }
+}
+<span class="k">if</span> (n &gt;= 8) atender(b, n);
+
+<span class="c">// dentro de atender():</span>
+<span class="k">if</span> (f == 3 &amp;&amp; v &gt;= 1 &amp;&amp; a + v &lt;= NREG) { <span class="c">/* responde los registros */</span> }
+<span class="k">else if</span> (f == 6 &amp;&amp; a == 2) { reg[2] = v ? 1 : 0; enviar(eco, 6); }   <span class="c">// buzzer</span>
+<span class="k">else</span> { r[0] = ID; r[1] = f | <span class="n">0x80</span>; r[2] = 2; enviar(r, 3); }      <span class="c">// excepción 02</span>`},
+ {g:"A mano",k:"uart",t:"Trama $T con checksum XOR",f:"maestro_atmega328p_secado.ino",d:"El protocolo propio entre los dos chips del maestro. El ESP8266 recalcula el XOR y descarta la línea si no coincide.",
+  s:`<span class="k">uint8_t</span> <span class="n">xorCS</span>(<span class="k">const char</span>* s) { <span class="k">uint8_t</span> c = 0; <span class="k">while</span> (*s) c ^= (<span class="k">uint8_t</span>)*s++; <span class="k">return</span> c; }
+
+<span class="k">void</span> <span class="n">enviarTelemetria</span>() {
+  <span class="k">char</span> cuerpo[110];
+  snprintf(cuerpo, <span class="k">sizeof</span>(cuerpo), <span class="s">"T,%u,%d,%d,%u,%d,%d,%u,%u,%u,%u,%d,%u,%u,%u,%u"</span>,
+           s1.online, s1.t, s1.h, s1.bz, s1.sp, s1.pot, s1.dht,
+           s2.online, s2.obj, s2.fan, s2.cnt, modo1, modo2, velManual, alarma);
+  <span class="k">char</span> linea[124];
+  snprintf(linea, <span class="k">sizeof</span>(linea), <span class="s">"$%s*%02X"</span>, cuerpo, xorCS(cuerpo));
+  Serial.println(linea);                       <span class="c">// → $T,1,246,550,...,0*77</span>
+}`},
+ {g:"A mano",k:"logica",t:"Lógica de control",f:"maestro_atmega328p_secado.ino",d:"Condición de bandeja, modo seguro y control proporcional con refuerzo por humedad.",
+  s:`<span class="k">uint8_t</span> <span class="n">velocidadAuto</span>() {
+  <span class="k">if</span> (!s2.obj) <span class="k">return</span> 0;                  <span class="c">// sin bandeja no se ventila</span>
+  <span class="k">if</span> (!datoValido()) <span class="k">return</span> 100;          <span class="c">// modo seguro: sin medición confiable</span>
+  <span class="k">long</span> v = (<span class="k">long</span>)KP * (s1.t - s1.sp) / 10;  <span class="c">// KP = 25 % por grado (t y sp en décimas)</span>
+  <span class="k">if</span> (v &lt; 0) v = 0;
+  <span class="k">if</span> (v &gt; 100) v = 100;
+  <span class="k">if</span> (s1.h &gt;= H_VENTILAR &amp;&amp; v &lt; VEL_HUMEDAD) v = VEL_HUMEDAD;   <span class="c">// H ≥ 70 % → mínimo 60 %</span>
+  <span class="k">return</span> (<span class="k">uint8_t</span>)v;
+}`},
+ {g:"A mano",k:"tg",t:"Telegram con http request",f:"Node-RED · pestaña 3 · Preparar mensaje",d:"Sin librería de Telegram: solo se arma la URL y el JSON, y el nodo http request hace el POST por HTTPS.",
+  s:`<span class="k">const</span> cfg = global.get(<span class="s">'cfg'</span>) || {};
+<span class="k">const</span> chat = msg.chatId || cfg.tgChat;
+msg.url = <span class="s">'https://api.telegram.org/bot'</span> + cfg.tgToken + <span class="s">'/sendMessage'</span>;
+msg.method = <span class="s">'POST'</span>;
+msg.headers = { <span class="s">'Content-Type'</span>: <span class="s">'application/json'</span> };
+msg.payload = { chat_id: chat, text: String(msg.payload) };
+<span class="k">return</span> msg;                                  <span class="c">// → nodo http request</span>`},
+ {g:"Con librería",k:"mqtt",t:"MQTT con PubSubClient",f:"maestro_esp8266_secado.ino",d:"La librería maneja la conexión TCP y el protocolo MQTT; nosotros ponemos la última voluntad, los tópicos y el JSON.",
+  s:`mqtt.setServer(MQTT_HOST, 1883);
+mqtt.setCallback(alRecibir);
+mqtt.setBufferSize(512);
+<span class="c">// conectar con última voluntad: status = "offline", QoS 1, retenido</span>
+<span class="k">if</span> (mqtt.connect(CLIENT_ID, <span class="k">nullptr</span>, <span class="k">nullptr</span>, BASE <span class="s">"/status"</span>, 1, <span class="k">true</span>, <span class="s">"offline"</span>)) {
+  mqtt.publish(BASE <span class="s">"/status"</span>, <span class="s">"online"</span>, <span class="k">true</span>);
+  mqtt.subscribe(BASE <span class="s">"/cmd/#"</span>);
+}
+<span class="c">// cada 1 s (ArduinoJson 7)</span>
+JsonDocument doc;  doc[<span class="s">"alarm"</span>] = d.alarma;  <span class="c">/* ... s1, s2 ... */</span>
+serializeJson(doc, buf, <span class="k">sizeof</span>(buf));
+mqtt.publish(BASE <span class="s">"/telemetry"</span>, buf);`},
+ {g:"Con librería",k:"opcua",t:"Servidor OPC UA",f:"Node-RED · pestaña 4 · Servidor OPC UA (node-opcua)",d:"La librería crea el servidor; el modelo de información y el comportamiento de cada variable son nuestros.",
+  s:`<span class="k">const</span> server = <span class="k">new</span> OPCUAServer({ port: 4840, resourcePath: <span class="s">'/UA/CamaraSecado'</span> });
+<span class="k">await</span> server.initialize();
+<span class="k">const</span> ns = server.engine.addressSpace.getOwnNamespace();
+<span class="k">const</span> camara = ns.addObject({ organizedBy: addressSpace.rootFolder.objects, browseName: <span class="s">'CamaraSecado'</span> });
+
+lectura(<span class="s">'Temperatura'</span>, <span class="s">'Double'</span>, () =&gt; num(s1().temp), <span class="s">'Temperatura de la cámara en °C (DHT11)'</span>);
+escritura(<span class="s">'ModoVentilador'</span>, <span class="s">'String'</span>, () =&gt; s2().mode || <span class="s">'AUTO'</span>, v =&gt; {
+  <span class="k">const</span> m = String(v).toUpperCase(); <span class="k">if</span> (MODOS.indexOf(m) &lt; 0) <span class="k">return false</span>;   <span class="c">// BadOutOfRange</span>
+  node.send({ topic: <span class="s">'secado/camara1/cmd/s2'</span>, payload: m }); <span class="k">return true</span>;        <span class="c">// Good</span>
+});
+<span class="k">await</span> server.start();`},
+ {g:"Con librería",k:"mbtcp",t:"Servidor Modbus TCP",f:"Node-RED · pestaña 4 · Servidor Modbus TCP (modbus-serial)",d:"Un objeto con funciones: la librería lo llama cada vez que un cliente lee o escribe un registro.",
+  s:`<span class="k">const</span> vector = {
+  getHoldingRegister: (addr) =&gt; { <span class="k">const</span> r = registros(); <span class="k">return</span> addr &lt; r.length ? r[addr] : 0; },
+  setRegister: (addr, value) =&gt; {
+    <span class="k">if</span> (addr === 11 &amp;&amp; value &lt;= 2)   node.send({ topic: <span class="s">'secado/camara1/cmd/s2'</span>, payload: NOM[value] });
+    <span class="k">else if</span> (addr === 12 &amp;&amp; value &lt;= 100) node.send({ topic: <span class="s">'secado/camara1/cmd/vel'</span>, payload: String(value) });
+    <span class="k">else if</span> (addr === 13 &amp;&amp; value &lt;= 2) node.send({ topic: <span class="s">'secado/camara1/cmd/s1'</span>, payload: NOM[value] });
+  }
+};
+<span class="k">const</span> srv = <span class="k">new</span> ModbusRTU.ServerTCP(vector, { host: <span class="s">'0.0.0.0'</span>, port: 502, unitID: 1 });`}
+];
+const nav=$("#codenav"), cb=$("#codebody");
+const groups=[...new Set(CODE.map(c=>c.g))];
+nav.innerHTML=groups.map(g=>'<div class="grp"><span>'+g+'</span>'+CODE.filter(c=>c.g===g).map(c=>'<button data-k="'+c.k+'" aria-selected="false">'+c.t+'</button>').join("")+'</div>').join("");
+function code(k){const c=CODE.find(x=>x.k===k);nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.k===k)));
+  cb.innerHTML='<p class="file">'+c.f+'</p><h3>'+c.t+' <span class="how '+(c.g==="A mano"?"hand":"lib")+'">'+c.g+'</span></h3><p>'+c.d+'</p><pre class="src">'+c.s+'</pre>';}
+nav.addEventListener("click",e=>{const b=e.target.closest("button");if(b)code(b.dataset.k);});
+code("crc");
+
+
+/* ================= SEÑAL DE PUNTA A PUNTA ================= */
+const G={T:24.6,H:55,pot:385,tray:true,cnt:2};
+const coma=x=>String(x).replace(".",",");
+function derive(){
+  const t10=Math.round(G.T*10), h10=Math.round(G.H)*10, pot=G.pot;
+  const sp10=Math.round((15+20*pot/1023)*10);
+  let al=0; if(t10>=sp10+30)al|=1; if(h10>=800)al|=2;
+  let fan=0, why;
+  if(!G.tray){fan=0;why="sin bandeja → 0 %";}
+  else{let v=Math.trunc(25*(t10-sp10)/10);if(v<0)v=0;if(v>100)v=100;why="25 × ("+coma((t10/10).toFixed(1))+" − "+coma((sp10/10).toFixed(1))+") = "+coma((25*(t10-sp10)/10).toFixed(1));
+    if(h10>=700&&v<60){v=60;why+=" → humedad ≥ 70 %: mínimo 60";} fan=v;}
+  const bz=(al&(1|2))?1:0;
+  return {t10,h10,sp10,pot,obj:G.tray?1:0,cnt:G.cnt,fan,bz,al,why};
+}
+const U=v=>[(v>>8)&255,v&255];
+function bx(v,lab,cls,hl){return '<span class="b '+(cls||"")+(hl?" hl":"")+'">'+hx(v)+'<small>'+lab+'</small></span>';}
+function rowBytes(arr){return '<div class="bytes">'+arr.join("")+'</div>';}
+function params(list){return '<dl class="params">'+list.map(p=>'<div><dt>'+p[0]+'</dt><dd>'+p[1]+'</dd></div>').join("")+'</dl>';}
+
+/* --- visuales --- */
+function vDHT(d,hlGroups){
+  const t=d.t10/10, ti=Math.floor(t+1e-9), td=Math.round((t-ti)*10), hi=Math.round(d.h10/10);
+  const B=[hi,0,ti,td,(hi+ti+td)&255];
+  const NAMES=["Humedad entera","Humedad decimal","Temp. entera","Temp. decimal","Checksum"];
+  const HI=18,LO=52; let x=8; let p="M0 "+HI+" H"+x;
+  let s="";
+  // inicio: el R4 baja la línea, el sensor responde
+  p+=" V"+LO+" H"+(x+46)+" V"+HI+" H"+(x+54)+" V"+LO+" H"+(x+68)+" V"+HI+" H"+(x+82);
+  s+='<text x="'+(x+2)+'" y="70">R4: 18 ms</text><text x="'+(x+54)+'" y="12">DHT</text>';
+  x+=82; const groups=[];
+  for(let g=0;g<5;g++){const x0=x;
+    for(let b=7;b>=0;b--){const bit=(B[g]>>b)&1; p+=" V"+LO+" H"+(x+8)+" V"+HI+" H"+(x+8+(bit?16:6)); x+=8+(bit?16:6);}
+    groups.push([x0,x]);}
+  p+=" V"+LO+" H"+(x+8)+" V"+HI+" H"+(x+20); x+=20;
+  let bg="";
+  groups.forEach((g,i)=>{const on=hlGroups.includes(i);
+    bg+='<rect x="'+g[0]+'" y="8" width="'+(g[1]-g[0])+'" height="52" rx="3" style="fill:'+(on?"var(--accbg)":(i%2?"var(--surf2)":"transparent"))+';stroke:'+(on?"var(--acc)":"none")+'"/>';
+    s+='<text x="'+((g[0]+g[1])/2)+'" y="74" text-anchor="middle" class="'+(on?"lbl":"")+'">'+NAMES[i]+'</text>';
+    s+='<text x="'+((g[0]+g[1])/2)+'" y="88" text-anchor="middle" class="'+(on?"lbl":"")+'">'+B[i]+' = '+B[i].toString(2).padStart(8,"0")+'</text>';});
+  return {svg:'<svg viewBox="0 0 '+x+' 94" width="'+x+'" height="94" role="img" aria-label="Pulsos del DHT11">'+bg+'<path d="'+p+'" fill="none" style="stroke:var(--p-gpio)" stroke-width="2"/>'+s+'</svg>',B};
+}
+function vUART(byte,label){
+  const bits=[1,0]; for(let i=0;i<8;i++)bits.push((byte>>i)&1); bits.push(1,1);
+  const W=40, A0=20, A1=40, B0=60, B1=80; let pa="", pb="", s="", x=0;
+  const names=["reposo","inicio","b0","b1","b2","b3","b4","b5","b6","b7","fin","reposo"];
+  bits.forEach((b,i)=>{const ya=b?A0:A1, yb=b?B1:B0;
+    pa+=(i?" L":"M")+x+" "+ya+" H"+(x+W); pb+=(i?" L":"M")+x+" "+yb+" H"+(x+W);
+    s+='<text x="'+(x+W/2)+'" y="98" text-anchor="middle" class="'+(i>=2&&i<=9?"lbl":"")+'">'+names[i]+'</text>';
+    if(i>=1&&i<=10)s+='<text x="'+(x+W/2)+'" y="12" text-anchor="middle" class="lbl">'+b+'</text>';
+    s+='<line x1="'+x+'" y1="16" x2="'+x+'" y2="86" style="stroke:var(--line)" stroke-dasharray="2 3"/>';
+    x+=W;});
+  return '<svg viewBox="-24 0 '+(x+30)+' 104" width="'+(x+30)+'" height="104" role="img" aria-label="Byte en el bus RS485">'+s+
+   '<text x="-20" y="34" class="lbl">A</text><text x="-20" y="74" class="lbl">B</text>'+
+   '<path d="'+pa+'" fill="none" style="stroke:var(--ra)" stroke-width="2.4"/><path d="'+pb+'" fill="none" style="stroke:var(--rb)" stroke-width="2.4"/></svg>'+
+   '<p class="stxt mut" style="margin-top:4px">Byte <b>0x'+hx(byte)+'</b> ('+label+') = '+byte.toString(2).padStart(8,"0")+' en binario. Sale el bit menos significativo primero.</p>';
+}
+function vPWM(pct){
+  const per=80, n=6, H=14, L=54; let p="M0 "+L, x=0;
+  for(let i=0;i<n;i++){const on=per*pct/100;
+    if(pct<=0){p+=" H"+(x+per);} else if(pct>=100){p+=" V"+H+" H"+(x+per);} else {p+=" V"+H+" H"+(x+on)+" V"+L+" H"+(x+per);} x+=per;}
+  return '<svg viewBox="0 0 '+(x+10)+' 80" width="'+(x+10)+'" height="80" role="img" aria-label="Señal PWM"><path d="'+p+'" fill="none" style="stroke:var(--p-gpio)" stroke-width="2.2"/>'+
+    '<text x="0" y="10">5 V</text><text x="0" y="70">0 V</text><text x="'+per+'" y="76" text-anchor="middle">2,04 ms (490 Hz)</text></svg>';
+}
+function vTone(){
+  let p="M0 50", x=0, s="";
+  const seg=(f,len,lab)=>{const n=f===600?6:9; const w=len/n; for(let i=0;i<n;i++){p+=" V14 H"+(x+w/2)+" V50 H"+(x+w);x+=w;} s+='<text x="'+(x-len/2)+'" y="70" text-anchor="middle" class="lbl">'+lab+'</text>';};
+  seg(600,150,"600 Hz · 250 ms"); seg(900,150,"900 Hz · 250 ms");
+  p+=" H"+(x+170); s+='<text x="'+(x+85)+'" y="70" text-anchor="middle" class="lbl">silencio 2 s</text>'; x+=170;
+  return '<svg viewBox="0 0 '+(x+4)+' 80" width="'+(x+4)+'" height="80" role="img" aria-label="Patrón del buzzer"><path d="'+p+'" fill="none" style="stroke:var(--p-gpio)" stroke-width="2"/>'+s+'</svg>';
+}
+function vDigital(on){
+  // salida del FC-51: alta sin objeto, baja con objeto; muestreo cada 10 ms
+  let p="M0 16 H120", s="";
+  if(on){p+=" V56 H360";}else{p+=" H360";}
+  for(let i=0;i<4;i++){const x=130+i*40; s+='<line x1="'+x+'" y1="8" x2="'+x+'" y2="64" style="stroke:var(--acc)" stroke-dasharray="3 3"/><text x="'+x+'" y="76" text-anchor="middle">'+(i*10)+' ms</text>';}
+  return '<svg viewBox="0 0 400 84" width="400" height="84" role="img" aria-label="Salida digital del FC-51"><path d="'+p+'" fill="none" style="stroke:var(--p-gpio)" stroke-width="2.4"/>'+s+
+   '<text x="0" y="10">HIGH 5 V</text><text x="0" y="68">LOW 0 V</text><text x="300" y="'+(on?48:10)+'" class="lbl">'+(on?"objeto: LOW":"sin objeto: HIGH")+'</text></svg>';
+}
+function meter(val,max,lab0,lab1,c){return '<div class="meter" style="--c:'+c+'"><div class="track"><i style="width:'+(100*val/max)+'%"></i></div><div class="scale"><span>'+lab0+'</span><span>'+lab1+'</span></div></div>';}
+function regTable(rows,hl){return '<div class="viz"><table class="regt"><thead><tr><th>Registro</th><th>Dato</th><th>Decimal</th><th>Hex (2 bytes)</th></tr></thead><tbody>'+
+  rows.map((r,i)=>'<tr class="'+(hl.includes(i)?"hlr":"")+'"><td>HR'+i+'</td><td class="l">'+r[0]+'</td><td>'+r[1]+'</td><td>'+hx(r[1]>>8)+' '+hx(r[1]&255)+'</td></tr>').join("")+'</tbody></table></div>';}
+function regs1(d){return [["Temperatura × 10",d.t10],["Humedad × 10",d.h10],["Buzzer 0/1",d.bz],["Consigna × 10",d.sp10],["Potenciómetro",d.pot],["DHT11 válido",1]];}
+function regs2(d){return [["Bandeja 0/1",d.obj],["Ventilador %",d.fan],["Contador de bandejas",d.cnt]];}
+function reqRead(id,n,hlAll){const b=[id,3,0,0,0,n],c=crc16(b);
+  return rowBytes([bx(id,"esclavo","k-id"),bx(3,"función 03","k-fn"),bx(0,"reg. alto","k-ad"),bx(0,"reg. bajo","k-ad"),bx(0,"cant. alto","k-dt"),bx(n,"cant. bajo","k-dt"),bx(c[0],"CRC bajo","k-crc"),bx(c[1],"CRC alto","k-crc")]);}
+function rspRead(id,vals,names,hl){const b=[id,3,vals.length*2];vals.forEach(v=>b.push(...U(v)));const c=crc16(b);
+  const out=[bx(id,"esclavo","k-id"),bx(3,"función","k-fn"),bx(vals.length*2,"n.º bytes","k-ad")];
+  vals.forEach((v,i)=>{out.push(bx(v>>8,names[i]+" alto","k-dt",hl.includes(i)),bx(v&255,names[i]+" bajo","k-dt",hl.includes(i)));});
+  out.push(bx(c[0],"CRC bajo","k-crc"),bx(c[1],"CRC alto","k-crc"));return {html:rowBytes(out),crc:c,len:b.length+2};}
+function write6(id,reg,val,hlv){const b=[id,6,0,reg,...U(val)],c=crc16(b);
+  return {html:rowBytes([bx(id,"esclavo","k-id"),bx(6,"función 06","k-fn"),bx(0,"reg. alto","k-ad"),bx(reg,"reg. bajo","k-ad"),bx(val>>8,"valor alto","k-dt",hlv),bx(val&255,"valor bajo","k-dt",hlv),bx(c[0],"CRC bajo","k-crc"),bx(c[1],"CRC alto","k-crc")]),c};}
+const TN=["o1","t10","h10","bz","sp10","pot","dht","o2","bandeja","fan","contador","modo1","modo2","vman","alarma"];
+function tVals(d){return [1,d.t10,d.h10,d.bz,d.sp10,d.pot,1,1,d.obj,d.fan,d.cnt,0,0,100,d.al];}
+function vT(d,hl){const v=tVals(d), body="T,"+v.join(","), cs=xorCS(body);
+  const line='$T,'+v.map((x,i)=>hl.includes(i)?'<span class="hl">'+x+'</span>':x).join(",")+'*'+cs;
+  const f='<div class="tfields">'+v.map((x,i)=>'<span class="'+(hl.includes(i)?"hl":"")+'">'+x+'<small>'+(i+1)+' · '+TN[i]+'</small></span>').join("")+'</div>';
+  return {html:'<div class="tline">'+line+'</div>'+f,cs,line:"$"+body+"*"+cs};}
+function jsonObj(d){return {atmega:true,s1:{online:true,temp:d.t10/10,hum:d.h10/10,sp:d.sp10/10,pot:d.pot,dht:true,buzzer:d.bz,mode:"AUTO"},
+  s2:{online:true,tray:d.obj,count:d.cnt,fan:d.fan,mode:"AUTO",vman:100},alarm:d.al,rssi:-44,uptime:812};}
+function vJSON(d,keys){const o=jsonObj(d); const L=['{'];
+  const ent=Object.entries(o);
+  ent.forEach(([k,v],i)=>{const last=i===ent.length-1;
+    if(typeof v==="object"){L.push('  "'+k+'": {');const e2=Object.entries(v);
+      e2.forEach(([k2,v2],j)=>{const t='    "'+k2+'": '+JSON.stringify(v2)+(j<e2.length-1?",":"");L.push(keys.includes(k+"."+k2)?'<span class="hl">'+esc(t)+'</span>':esc(t));});
+      L.push('  }'+(last?"":","));}
+    else{const t='  "'+k+'": '+JSON.stringify(v)+(last?"":",");L.push(keys.includes(k)?'<span class="hl">'+esc(t)+'</span>':esc(t));}});
+  L.push('}');return {html:'<pre class="codeln">'+L.join("\n")+'</pre>',compact:JSON.stringify(o)};}
+function vMQTT(d){const topic="secado/camara1/telemetry", pay=JSON.stringify(jsonObj(d));
+  let rl=2+topic.length+pay.length; const rlb=[]; do{let b=rl%128;rl=Math.floor(rl/128);if(rl>0)b|=128;rlb.push(b);}while(rl>0);
+  const total=2+topic.length+pay.length;
+  return '<div class="mqp"><span class="seg2">30<small>PUBLISH · QoS 0</small></span><span class="seg2">'+rlb.map(hx).join(" ")+'<small>longitud restante = '+total+'</small></span>'+
+   '<span class="seg2">00 '+hx(topic.length)+'<small>largo del tópico = '+topic.length+'</small></span><span class="seg2 txt">'+topic+'<small>tópico</small></span>'+
+   '<span class="seg2 txt">'+esc(pay.length>70?pay.slice(0,70)+"…":pay)+'<small>carga útil · '+pay.length+' bytes de JSON</small></span></div>';}
+function mbTcpResp(d,hlRegs){const r=[d.t10,d.h10,d.sp10,d.pot,d.fan,d.obj,d.cnt,d.bz,d.al,1,1,0,100,0,1];
+  let s='<span>00 01 00 00 00 21 01</span> <span>03 1E</span> ';
+  s+=r.map((v,i)=>{const t=hx(v>>8)+" "+hx(v&255);return hlRegs.includes(i)?'<span class="hl">'+t+'</span>':t;}).join(" ");
+  return '<div class="mono">'+s+'</div>';}
+function csvRow(d,hlCols){const H=["fecha_hora","temperatura_C","humedad_pct","consigna_C","potenciometro","bandeja","contador_bandejas","ventilador_pct","buzzer","modo_ventilador","modo_buzzer","alarmas","esclavo1","esclavo2"];
+  const V=["2026-11-17 17:30:05",f1(d.t10),coma(d.h10/10),f1(d.sp10),d.pot,d.obj,d.cnt,d.fan,d.bz,"AUTO","AUTO",d.al,1,1];
+  return '<div class="mono">'+H.map((h,i)=>hlCols.includes(i)?'<span class="hl">'+h+'</span>':h).join(";")+'<br>'+V.map((v,i)=>hlCols.includes(i)?'<span class="hl">'+v+'</span>':v).join(";")+'</div>';}
+function gauge(val,max,unit,c){const a=Math.PI*(1-Math.min(1,Math.max(0,val/max))); const x=60+48*Math.cos(a), y=58-48*Math.sin(a);
+  return '<svg viewBox="0 0 120 70" width="120" height="70" role="img" aria-label="Indicador"><path d="M12 58 A48 48 0 0 1 108 58" fill="none" style="stroke:var(--line)" stroke-width="10"/>'+
+   '<path d="M12 58 A48 48 0 0 1 '+x.toFixed(1)+' '+y.toFixed(1)+'" fill="none" style="stroke:'+c+'" stroke-width="10"/>'+
+   '<text x="60" y="56" text-anchor="middle" style="font-family:var(--f-disp);font-size:16px;font-weight:700;fill:var(--ink)">'+val+'</text><text x="60" y="68" text-anchor="middle">'+unit+'</text></svg>';}
+function dest(cards){return '<div class="dest">'+cards.map(c=>'<div style="--c:var('+c[0]+')"><h4><i></i>'+c[1]+'</h4>'+c[2]+'</div>').join("")+'</div>';}
+
+/* --- pasos comunes del tramo maestro → SCADA --- */
+function tailSteps(d,o){
+  // o: {tHL:[índices $T], jKeys:[...], what:"la temperatura", dest:[...cards]}
+  const T=vT(d,o.tHL), J=vJSON(d,o.jKeys);
+  return [
+   {c:"--p-uart",el:"ATmega328P → ESP8266",pr:"UART 9600 · texto $T con checksum XOR",t:"El maestro empaqueta todo en una línea de texto",
+    v:T.html,
+    p:params([["$","inicio de línea"],["T","tipo: telemetría (sube)"],[o.tHL.map(i=>"campo "+(i+1)).join(", "),"<b>"+o.what+"</b>"],["* "+T.cs,"checksum: XOR de todos los caracteres entre $ y *, en hexadecimal"],["\\r\\n","fin de línea"]]),
+    x:"Cada 1 s, después de leer a los dos esclavos. Viaja por el UART de hardware que une los dos chips del UNO WiFi (DIP 1 y 2 en ON)."},
+   {c:"--p-mqtt",el:"ESP8266",pr:"sscanf → ArduinoJson",t:"El ESP8266 verifica la línea y arma el JSON",
+    v:'<pre class="codeln">'+esc('if (cs != xorCS(l + 1)) return;            // checksum distinto: se descarta\nsscanf(l + 1, "T,%d,%d,...", &n.o1, &n.t, &n.h, ...);   // 15 números')+'\n'+esc(o.jline)+'</pre>'+J.html,
+    p:params(o.jParams),x:"Si el checksum no coincide la línea se descarta y no se publica nada. Los valores × 10 vuelven a tener decimales al dividir entre 10.0."},
+   {c:"--p-mqtt",el:"ESP8266 → WiFi → Mosquitto",pr:"MQTT PUBLISH sobre TCP · puerto 1883",t:"Se publica por WiFi al broker",
+    v:vMQTT(d),
+    p:params([["30","byte de control: tipo 3 = PUBLISH en los 4 bits altos, QoS 0, sin retención"],["longitud","bytes que faltan del paquete (codificación de longitud variable)"],["00 18","largo del tópico: 24 caracteres"],["tópico","secado/camara1/telemetry"],["carga","el JSON completo, tal cual"]]),
+    x:"Va dentro de un segmento TCP hacia 10.86.163.22:1883 a través del hotspot «isaack». Mosquitto lo reenvía a todos los suscritos a ese tópico: aquí, Node-RED."},
+   {c:"--p-ws",el:"Mosquitto → Node-RED",pr:"MQTT (suscripción) → objeto JavaScript",t:"Node-RED recibe y reparte el dato",
+    v:'<pre class="codeln">'+esc("mqtt in  [secado/camara1/telemetry]  → salida: objeto JSON\nmsg.payload."+o.npath+"\nfunción «Procesar telemetría»: global.set('planta', msg.payload)  // lo leen OPC UA, Modbus TCP, CSV y Telegram\n                                → indicador, gráfica y tabla de la HMI")+'</pre>',
+    p:params([["msg.payload","el JSON ya convertido en objeto"],["global 'planta'","última foto de la planta con su hora (ts); si tiene más de 15 s, se considera sin datos"]]),
+    x:"Desde aquí el mismo valor sale a cinco destinos distintos, cada uno con su propio protocolo."},
+   {c:"--p-opcua",el:"Destinos finales",pr:"WebSocket · CSV · OPC UA · Modbus TCP · HTTPS",t:"Dónde termina "+o.what,v:dest(o.dest),p:"",x:""}
+  ];
+}
+
+/* --- definiciones por señal --- */
+function stepsFor(k,d){
+  const R1=regs1(d), R2=regs2(d), n1=["HR0","HR1","HR2","HR3","HR4","HR5"], n2=["HR0","HR1","HR2"];
+  const v1=R1.map(r=>r[1]), v2=R2.map(r=>r[1]);
+  const req1={c:"--p-modbus",el:"ATmega328P → bus → UNO R4",pr:"Modbus RTU · función 03",t:"El maestro le pregunta al esclavo 1",v:reqRead(1,6),
+    p:params([["01","dirección del esclavo (UNO R4)"],["03","función: leer holding registers"],["00 00","primer registro: HR0"],["00 06","cuántos: 6 registros"],["C5 C8","CRC-16 de los 6 bytes anteriores, byte bajo primero"]]),
+    x:"El ATmega pone DE/RE en alto, espera 20 ms de silencio en el bus, envía los 8 bytes y vuelve a escuchar. Lo hace cada 1 s."};
+  const req2={c:"--p-modbus",el:"ATmega328P → bus → Mega",pr:"Modbus RTU · función 03",t:"El maestro le pregunta al esclavo 2",v:reqRead(2,3),
+    p:params([["02","dirección del esclavo (Mega)"],["03","leer holding registers"],["00 00","desde HR0"],["00 03","3 registros"],["05 F8","CRC-16"]]),
+    x:"Se envía justo después de terminar con el esclavo 1, dentro del mismo ciclo de 1 s."};
+  if(k==="temp"||k==="hum"){
+    const isT=k==="temp", ri=isT?0:1, val=isT?d.t10:d.h10;
+    const rs=rspRead(1,v1,n1,[ri]); const raw=isT?d.t10/10:d.h10/10;
+    const dv=vDHT(d,isT?[2,3]:[0,1]);
+    return [
+     {c:"--p-gpio",el:"Cámara de secado",pr:"Fenómeno físico",t:isT?"El aire de la cámara está a "+f1(d.t10)+" °C":"El aire de la cámara tiene "+Math.round(d.h10/10)+" % de humedad",
+      v:'<div class="phys"><span class="big">'+(isT?f1(d.t10)+'<small> °C</small>':Math.round(d.h10/10)+'<small> %HR</small>')+'</span>'+meter(isT?d.t10/10:d.h10/10,isT?50:100,isT?"0 °C":"0 %",isT?"50 °C":"100 %",isT?"var(--bad)":"var(--p-ws)")+'</div>',
+      p:"",x:isT?"El DHT11 mide de 0 a 50 °C con ±2 °C de exactitud. Es la variable que controla todo el proceso de secado.":"El DHT11 mide de 20 a 90 % de humedad relativa con ±5 %. Si sube mucho, el producto no seca."},
+     {c:"--p-gpio",el:"DHT11 → pin D4 del UNO R4",pr:"Un hilo (protocolo propio del DHT11)",t:"El sensor responde con 40 bits por un solo cable",
+      v:dv.svg,
+      p:params([["inicio","el R4 baja la línea 18 ms; el DHT11 contesta 80 µs bajo y 80 µs alto"],["cada bit","50 µs en bajo y luego un pulso alto: ~27 µs = 0, ~70 µs = 1"],["byte 1–2","humedad: "+dv.B[0]+" , "+dv.B[1]],["byte 3–4","temperatura: "+dv.B[2]+" , "+dv.B[3]],["byte 5","checksum = suma de los 4 anteriores = "+dv.B[4]]]),
+      x:"Esta conversación eléctrica la decodifica la librería DHT de Adafruit, porque necesita medir pulsos de microsegundos. Se lee cada 2,5 s y solo cuando el bus RS485 está libre."},
+     {c:"--p-gpio",el:"UNO R4 (esclavo 1)",pr:"Memoria del esclavo · holding registers",t:"El R4 valida la lectura y la guarda en HR"+ri,
+      v:'<pre class="codeln">'+esc((isT?"t = dht.readTemperature();         // "+f1(d.t10).replace(",",".")+"\n":"h = dht.readHumidity();            // "+Math.round(d.h10/10)+"\n")+
+        "valido = t >= 0 && t <= 50 && h >= 5 && h <= 95;\n"+(isT?"reg[0] = round(t * 10);            // ":"reg[1] = round(h * 10);            // ")+val+" = 0x"+hx(val>>8)+hx(val&255))+'</pre>'+regTable(R1,[ri]),
+      p:params([["× 10","Modbus solo transporta enteros de 16 bits; multiplicar por 10 conserva un decimal"],["HR5","queda en 0 si fallan 3 lecturas seguidas (dato inválido)"]]),
+      x:"Los registros quedan listos en la memoria del R4 esperando a que el maestro pregunte."},
+     req1,
+     {c:"--p-modbus",el:"UNO R4 → bus → ATmega328P",pr:"Modbus RTU · respuesta a la función 03",t:"El esclavo 1 responde sus 6 registros",
+      v:rs.html,
+      p:params([["01 03","quién responde y a qué función"],["0C","12 bytes de datos (6 registros × 2)"],[hx(val>>8)+" "+hx(val&255),"<b>HR"+ri+" = "+val+"</b> → "+(isT?"temperatura "+f1(val)+" °C":"humedad "+Math.round(val/10)+" %")],[hx(rs.crc[0])+" "+hx(rs.crc[1]),"CRC-16 de toda la respuesta"]]),
+      x:"El R4 detecta el fin de la petición por 5 ms de silencio, revisa su ID y el CRC, pone DE/RE en alto y responde. Son "+rs.len+" bytes."},
+     {c:"--p-rs485",el:"Cable A/B del bus",pr:"RS485 · 9600 baudios 8N1",t:"Así viaja por el cable el byte bajo de HR"+ri,
+      v:vUART(val&255,"byte bajo de HR"+ri),
+      p:params([["A − B > 0","bit 1 (A arriba, B abajo)"],["A − B < 0","bit 0"],["inicio / fin","un bit 0 marca el comienzo y un bit 1 el final de cada byte"],["104 µs","duración de cada bit a 9600 baudios"]]),
+      x:"Cada byte ocupa 10 bits (≈1,04 ms). La respuesta completa de "+rs.len+" bytes tarda unos "+(rs.len*1.04).toFixed(1).replace(".",",")+" ms en el cable."},
+     {c:"--p-modbus",el:"ATmega328P (maestro)",pr:"Validación y lógica de control",t:"El maestro valida, extrae el valor y decide",
+      v:'<pre class="codeln">'+esc("if (r[0] != 1 || r[1] != 3 || r[2] != 12 || !crcOk(r, 17)) → fallo (3 seguidos = esclavo caído)\nout["+ri+"] = (r["+(3+2*ri)+"] << 8) | r["+(4+2*ri)+"];   // (0x"+hx(val>>8)+" << 8) | 0x"+hx(val&255)+" = "+val+"\n"+(isT?"s1.t = "+val+";":"s1.h = "+val+";")+"\n\n"+
+       (isT?"alarma 1 si t >= sp + 30   → "+val+" >= "+(d.sp10+30)+" ? "+(d.t10>=d.sp10+30?"SÍ":"no")+"\nventilador = "+d.why+" → "+d.fan+" %":
+            "si h >= 700 → ventilar al menos 60 %   → "+(d.h10>=700?"SÍ":"no")+"\nalarma 2 si h >= 800      → "+(d.h10>=800?"SÍ":"no")))+'</pre>',
+      p:"",x:"Aquí el dato deja de ser bytes y se convierte en una variable del programa que la lógica de control usa en el mismo ciclo."},
+     ...tailSteps(d,{tHL:[isT?1:2],what:isT?"la temperatura":"la humedad",
+       jline:isT?'j1["temp"] = d.t / 10.0;   // '+val+' / 10.0 = '+(val/10):'j1["hum"] = d.h / 10.0;   // '+val+' / 10.0 = '+(val/10),
+       jKeys:[isT?"s1.temp":"s1.hum"],npath:isT?"s1.temp = "+(val/10):"s1.hum = "+(val/10),
+       jParams:[[isT?'"temp"':'"hum"',"<b>"+(val/10)+"</b> "+(isT?"°C":"%")],['"online"',"el esclavo 1 respondió"],['"alarm"',"máscara de alarmas calculada por el ATmega"]],
+       dest:[["--p-ws","HMI (WebSocket)",gauge(isT?f1(d.t10):Math.round(d.h10/10),isT?50:100,isT?"°C":"%",isT?"var(--acc)":"var(--ok)")],
+             ["--p-http","Historial CSV",csvRow(d,[isT?1:2])],
+             ["--p-opcua","OPC UA",'<div class="mono">ns=1;s='+(isT?"Temperatura":"Humedad")+'<br>Double = <b>'+(val/10)+'</b></div>'],
+             ["--p-mbtcp","Modbus TCP · registro "+(isT?0:1),mbTcpResp(d,[isT?0:1])],
+             ["--p-tg","Telegram",'<div class="tgmsg">'+(isT?"Temperatura: "+f1(d.t10)+" °C (consigna "+f1(d.sp10)+" °C)":"Humedad: "+Math.round(d.h10/10)+" %")+(d.al&(isT?1:2)?"\n⚠️ ALERTA: "+(isT?"Sobretemperatura (T ≥ consigna + 3 °C)":"Humedad alta (≥ 80 %)"):"")+'</div>']]})
+    ];
+  }
+  if(k==="sp"){
+    const V=(5*d.pot/1023), rs=rspRead(1,v1,n1,[3,4]);
+    return [
+     {c:"--p-gpio",el:"Operador",pr:"Acción manual",t:"Alguien gira el potenciómetro",
+      v:'<div class="phys"><span class="big">'+d.pot+'<small> de 1023</small></span>'+meter(d.pot,1023,"terminal A · 0 V","terminal C · 5 V","var(--p-gpio)")+'</div>',
+      p:params([["A","extremo conectado a GND"],["C","extremo conectado a 5 V"],["B (cursor)","va al pin A0; su voltaje depende de la posición"]]),x:"Es un divisor de voltaje: al girar, el cursor toma una fracción de los 5 V."},
+     {c:"--p-gpio",el:"Cursor B → pin A0 del UNO R4",pr:"Señal analógica 0–5 V",t:"Llega un voltaje de "+V.toFixed(2).replace(".",",")+" V",
+      v:'<div class="phys"><span class="big">'+V.toFixed(2).replace(".",",")+'<small> V</small></span>'+meter(V,5,"0 V","5 V","var(--p-gpio)")+'</div>',
+      p:params([["ADC 10 bits","convierte 0–5 V en 0–1023"],["1 paso","5 V / 1023 ≈ 4,9 mV"],["lectura",V.toFixed(3).replace(".",",")+" V × 1023 / 5 = <b>"+d.pot+"</b>"]]),x:"El conversor analógico-digital del R4 muestrea A0 cada 100 ms."},
+     {c:"--p-gpio",el:"UNO R4 (esclavo 1)",pr:"Memoria del esclavo · holding registers",t:"El R4 filtra, escala a °C y guarda HR3 y HR4",
+      v:'<pre class="codeln">'+esc("crudo = analogRead(A0);                        // "+d.pot+"\npotFiltrado = potFiltrado * 0.8 + crudo * 0.2;  // filtro: la consigna no tiembla\nconsigna = 15 + (35 - 15) * p / 1023.0;          // "+(15+20*d.pot/1023).toFixed(2)+" °C\nreg[3] = round(consigna * 10);                   // "+d.sp10+"\nreg[4] = p;                                      // "+d.pot)+'</pre>'+regTable(R1,[3,4]),
+      p:params([["HR3","consigna × 10 = "+d.sp10],["HR4","valor crudo del potenciómetro = "+d.pot]]),x:"La consigna queda entre 15 y 35 °C sin importar cómo se monte el potenciómetro."},
+     req1,
+     {c:"--p-modbus",el:"UNO R4 → bus → ATmega328P",pr:"Modbus RTU · respuesta a la función 03",t:"La consigna viaja en HR3 y la posición en HR4",
+      v:rs.html,p:params([["0C","12 bytes de datos"],[hx(d.sp10>>8)+" "+hx(d.sp10&255),"<b>HR3 = "+d.sp10+"</b> → consigna "+f1(d.sp10)+" °C"],[hx(d.pot>>8)+" "+hx(d.pot&255),"<b>HR4 = "+d.pot+"</b> → potenciómetro"],[hx(rs.crc[0])+" "+hx(rs.crc[1]),"CRC-16"]]),x:"Viaja en la misma respuesta que la temperatura y la humedad."},
+     {c:"--p-rs485",el:"Cable A/B del bus",pr:"RS485 · 9600 baudios 8N1",t:"El byte bajo de HR3 en el cable",v:vUART(d.sp10&255,"byte bajo de HR3"),
+      p:params([["A − B > 0","bit 1"],["A − B < 0","bit 0"],["104 µs","por bit"]]),x:"El par diferencial A/B es lo que hace a RS485 resistente al ruido de motores como el del ventilador."},
+     {c:"--p-modbus",el:"ATmega328P (maestro)",pr:"Validación y lógica de control",t:"La consigna fija el umbral de alarma y la velocidad",
+      v:'<pre class="codeln">'+esc("s1.sp  = out[3];   // "+d.sp10+"\ns1.pot = out[4];   // "+d.pot+"\n\numbral de alarma = sp + 30 = "+(d.sp10+30)+"  ("+f1(d.sp10+30)+" °C)\nventilador = "+d.why+" → "+d.fan+" %")+'</pre>',p:"",x:"Bajar la consigna con temperatura constante sube el ventilador; si la diferencia llega a 3 °C, salta la alarma 1."},
+     ...tailSteps(d,{tHL:[4,5],what:"la consigna",jline:'j1["sp"] = d.sp / 10.0;   // '+(d.sp10/10)+'\nj1["pot"] = d.pot;       // '+d.pot,
+       jKeys:["s1.sp","s1.pot"],npath:"s1.sp = "+(d.sp10/10)+" · msg.payload.s1.pot = "+d.pot,jParams:[['"sp"',"<b>"+(d.sp10/10)+"</b> °C"],['"pot"',"<b>"+d.pot+"</b>"]],
+       dest:[["--p-ws","HMI (WebSocket)",gauge(f1(d.sp10),35,"°C","var(--mut)")],["--p-http","Historial CSV",csvRow(d,[3,4])],
+             ["--p-opcua","OPC UA",'<div class="mono">ns=1;s=Consigna Double = <b>'+(d.sp10/10)+'</b><br>ns=1;s=Potenciometro Int32 = <b>'+d.pot+'</b></div>'],
+             ["--p-mbtcp","Modbus TCP · registros 2 y 3",mbTcpResp(d,[2,3])],["--p-tg","Telegram",'<div class="tgmsg">Temperatura: '+f1(d.t10)+' °C (consigna '+f1(d.sp10)+' °C)</div>']]})
+    ];
+  }
+  if(k==="tray"){
+    const rs=rspRead(2,v2,n2,[0,2]);
+    return [
+     {c:"--p-gpio",el:"Cámara de secado",pr:"Evento físico",t:d.obj?"Entra una bandeja con producto":"La cámara está vacía",
+      v:'<div class="phys"><span class="big">'+(d.obj?"Bandeja dentro":"Sin bandeja")+'</span></div>',p:"",x:"La presencia de producto es la condición para ventilar: sin bandeja no tiene sentido gastar energía."},
+     {c:"--p-gpio",el:"FC-51 → pin D2 del Mega",pr:"Señal digital 0/5 V (activa en bajo)",t:"El sensor infrarrojo cambia su salida",
+      v:'<div class="viz">'+vDigital(!!d.obj)+'</div>',
+      p:params([["LED IR","emite luz infrarroja"],["fotodiodo","recibe el reflejo si hay un objeto cerca"],["LM393","compara contra el umbral del trimmer y entrega OUT"],["OUT","LOW con objeto, HIGH sin objeto"]]),x:"Las líneas punteadas son las lecturas del Mega cada 10 ms: el cambio se acepta tras 3 lecturas iguales (antirrebote de 30 ms)."},
+     {c:"--p-gpio",el:"Mega (esclavo 2)",pr:"Memoria del esclavo · holding registers",t:"El Mega actualiza HR0 y cuenta la bandeja en HR2",
+      v:'<pre class="codeln">'+esc("ahora = digitalRead(2) == LOW;          // "+(d.obj?"true":"false")+"\nif (cuentaEstable >= 3 && reg[0] != ahora) {\n  reg[0] = ahora;                       // "+d.obj+"\n  if (ahora) reg[2]++;                  // contador = "+d.cnt+"\n}")+'</pre>'+regTable(R2,[0,2]),
+      p:params([["HR0","bandeja presente 0/1"],["HR2","bandejas ingresadas (solo sube en el flanco de entrada)"]]),x:"El contador sube una vez por bandeja, no mientras la bandeja siga dentro."},
+     req2,
+     {c:"--p-modbus",el:"Mega → bus → ATmega328P",pr:"Modbus RTU · respuesta a la función 03",t:"El esclavo 2 responde sus 3 registros",
+      v:rs.html,p:params([["02 03","quién responde y a qué función"],["06","6 bytes de datos"],[hx(0)+" "+hx(d.obj),"<b>HR0 = "+d.obj+"</b> → "+(d.obj?"hay bandeja":"sin bandeja")],[hx(d.cnt>>8)+" "+hx(d.cnt&255),"<b>HR2 = "+d.cnt+"</b> → bandejas ingresadas"],[hx(rs.crc[0])+" "+hx(rs.crc[1]),"CRC-16"]]),x:"Son "+rs.len+" bytes; HR1 (ventilador) viaja en el medio."},
+     {c:"--p-rs485",el:"Cable A/B del bus",pr:"RS485 · 9600 baudios 8N1",t:"El byte bajo de HR0 en el cable",v:vUART(d.obj,"byte bajo de HR0"),
+      p:params([["A − B > 0","bit 1"],["A − B < 0","bit 0"],["104 µs","por bit"]]),x:"El Mega usa Serial1 (pines 18 y 19) y su propio MAX485 con DE/RE en D8."},
+     {c:"--p-modbus",el:"ATmega328P (maestro)",pr:"Validación y lógica de control",t:"La bandeja habilita o detiene el ventilador",
+      v:'<pre class="codeln">'+esc("s2.obj = out[0] ? 1 : 0;   // "+d.obj+"\ns2.cnt = out[2];           // "+d.cnt+"\n\nif (!s2.obj) return 0;     // sin bandeja no se ventila\nventilador = "+d.why+" → "+d.fan+" %")+'</pre>',p:"",x:"Con bandeja y sin medición confiable, el maestro entra en modo seguro y ventila al 100 %."},
+     ...tailSteps(d,{tHL:[8,10],what:"la bandeja",jline:'j2["tray"] = d.obj;    // '+d.obj+'\nj2["count"] = d.cnt;   // '+d.cnt,jKeys:["s2.tray","s2.count"],npath:"s2.tray = "+d.obj+" · msg.payload.s2.count = "+d.cnt,
+       jParams:[['"tray"',"<b>"+d.obj+"</b> (1 = hay bandeja)"],['"count"',"<b>"+d.cnt+"</b> bandejas"]],
+       dest:[["--p-ws","HMI (WebSocket)",'<div class="big">'+(d.obj?"sí":"no")+'</div><div class="mono">Bandeja en la cámara · '+d.cnt+' ingresadas</div>'],["--p-http","Historial CSV",csvRow(d,[5,6])],
+             ["--p-opcua","OPC UA",'<div class="mono">ns=1;s=BandejaPresente Boolean = <b>'+(d.obj?"true":"false")+'</b><br>ns=1;s=ContadorBandejas Int32 = <b>'+d.cnt+'</b></div>'],
+             ["--p-mbtcp","Modbus TCP · registros 5 y 6",mbTcpResp(d,[5,6])],["--p-tg","Telegram",'<div class="tgmsg">Bandeja: '+(d.obj?"sí":"no")+' · bandejas ingresadas: '+d.cnt+'</div>']]})
+    ];
+  }
+  if(k==="fan"){
+    const w=write6(2,1,d.fan,true), pwm=d.fan>0&&d.fan<35?35:d.fan, duty=Math.round(pwm*255/100);
+    const rs=rspRead(2,v2,n2,[1]);
+    return [
+     {c:"--p-modbus",el:"ATmega328P (maestro)",pr:"Lógica de control",t:"El maestro calcula la velocidad: "+d.fan+" %",
+      v:'<pre class="codeln">'+esc("T = "+f1(d.t10)+" °C   SP = "+f1(d.sp10)+" °C   bandeja = "+(d.obj?"sí":"no")+"   H = "+Math.round(d.h10/10)+" %\nventilador = "+d.why+" → "+d.fan+" %\nif (deseada != s2.fan) modbusEscribir(2, 1, deseada);   // solo si cambió")+'</pre>',
+      p:params([["AUTO","la velocidad la calcula esta fórmula"],["ON / OFF","si el operador lo pide desde la HMI, OPC UA o Modbus TCP, llega por MQTT → $M y reemplaza el cálculo"]]),x:"Mueve la temperatura arriba para ver cómo cambia la orden y todas las tramas que siguen."},
+     {c:"--p-modbus",el:"ATmega328P → bus → Mega",pr:"Modbus RTU · función 06",t:"El maestro escribe HR1 del Mega",v:w.html,
+      p:params([["02","esclavo 2 (Mega)"],["06","función: escribir un registro"],["00 01","registro HR1 (ventilador)"],[hx(d.fan>>8)+" "+hx(d.fan&255),"<b>valor = "+d.fan+" %</b>"],[hx(w.c[0])+" "+hx(w.c[1]),"CRC-16"]]),x:"Se envía dentro del mismo ciclo, después de leer a los dos esclavos."},
+     {c:"--p-rs485",el:"Cable A/B del bus",pr:"RS485 · 9600 baudios 8N1",t:"El byte del valor en el cable",v:vUART(d.fan&255,"valor de la orden"),p:params([["A − B > 0","bit 1"],["A − B < 0","bit 0"]]),x:"La orden completa son 8 bytes, unos 8,3 ms en el cable."},
+     {c:"--p-modbus",el:"Mega → bus → ATmega328P",pr:"Modbus RTU · eco de la función 06",t:"El Mega acepta la orden y responde el eco",v:w.html,
+      p:params([["eco","la respuesta a una función 06 es la misma trama; así el maestro confirma que llegó"],["excepción","si el registro no fuera escribible respondería 86 02"]]),x:"El Mega guarda el valor en reg[1] y reinicia su contador de 10 s sin maestro."},
+     {c:"--p-gpio",el:"Mega → pin D6 → 2N2222 → ventilador",pr:"PWM 490 Hz · salida analógica",t:"El Mega convierte el porcentaje en PWM",v:'<div class="viz">'+vPWM(pwm)+'</div>',
+      p:params([["mínimo","si la orden está entre 1 y 34 %, se aplica 35 % para que el motor gire"],["arranque","desde parado: 300 ms al 100 % y luego el valor pedido"],["analogWrite","duty = "+pwm+" × 255 / 100 = <b>"+duty+"</b> de 255"],["2N2222","transistor que conmuta la corriente del motor que el pin no puede dar"]]),x:"El motor responde al voltaje promedio: con "+pwm+" % de ciclo útil recibe aproximadamente el "+pwm+" % de su alimentación."},
+     {c:"--p-modbus",el:"Mega → ATmega328P (siguiente ciclo)",pr:"Modbus RTU · función 03",t:"La velocidad vuelve como confirmación en HR1",v:rs.html,
+      p:params([[hx(d.fan>>8)+" "+hx(d.fan&255),"<b>HR1 = "+d.fan+"</b> % → lo que realmente tiene el Mega"]]),x:"El SCADA muestra el valor leído del esclavo, no el que se pidió: si la escritura fallara, se notaría."},
+     ...tailSteps(d,{tHL:[9],what:"la velocidad del ventilador",jline:'j2["fan"] = d.fan;   // '+d.fan,jKeys:["s2.fan"],npath:"s2.fan = "+d.fan,jParams:[['"fan"',"<b>"+d.fan+"</b> %"],['"mode"',"AUTO, ON u OFF"]],
+       dest:[["--p-ws","HMI (WebSocket)",gauge(d.fan,100,"%","var(--p-mqtt)")],["--p-http","Historial CSV",csvRow(d,[7])],["--p-opcua","OPC UA",'<div class="mono">ns=1;s=VelocidadVentilador Int32 = <b>'+d.fan+'</b></div>'],
+             ["--p-mbtcp","Modbus TCP · registro 4",mbTcpResp(d,[4])],["--p-tg","Telegram",'<div class="tgmsg">Ventilador: '+d.fan+' % (AUTO)</div>']]})
+    ];
+  }
+  if(k==="bz"){
+    const w=write6(1,2,d.bz,true), rs=rspRead(1,v1,n1,[2]);
+    return [
+     {c:"--p-modbus",el:"ATmega328P (maestro)",pr:"Lógica de alarmas",t:d.bz?"Hay alarma: el buzzer debe sonar":"Sin alarma sonora: el buzzer debe callar",
+      v:'<pre class="codeln">'+esc("alarma 1 si T >= SP + 3 °C   → "+f1(d.t10)+" >= "+f1(d.sp10+30)+" ? "+(d.al&1?"SÍ":"no")+"\nalarma 2 si H >= 80 %       → "+Math.round(d.h10/10)+" >= 80 ? "+(d.al&2?"SÍ":"no")+"\nmáscara = "+d.al+"\nsuena si (máscara & (1|2|8|16)) y modo AUTO → "+(d.bz?"1":"0")+"\nif (deseado != s1.bz) modbusEscribir(1, 2, deseado);")+'</pre>'+'<div class="bits">'+[[1,"1 · sobretemperatura"],[2,"2 · humedad alta"],[4,"4 · esclavo 1"],[8,"8 · esclavo 2"],[16,"16 · dato inválido"]].map(b=>'<span class="'+(d.al&b[0]?"on":"")+'">'+b[1]+'</span>').join("")+'</div>',
+      p:params([["bit 4","no hace sonar el buzzer: el buzzer está en ese mismo esclavo"],["ON / OFF","el operador puede forzarlo; llega por MQTT cmd/s1 → $M"]]),x:"Sube la temperatura por encima de la consigna + 3 °C para provocar la alarma."},
+     {c:"--p-modbus",el:"ATmega328P → bus → UNO R4",pr:"Modbus RTU · función 06",t:"El maestro escribe HR2 del R4",v:w.html,
+      p:params([["01","esclavo 1 (UNO R4)"],["06","escribir un registro"],["00 02","registro HR2 (buzzer)"],["00 0"+d.bz,"<b>valor = "+d.bz+"</b> ("+(d.bz?"sonar":"callar")+")"],[hx(w.c[0])+" "+hx(w.c[1]),"CRC-16"]]),x:"Solo se envía cuando cambia el estado deseado."},
+     {c:"--p-rs485",el:"Cable A/B del bus",pr:"RS485 · 9600 baudios 8N1",t:"El byte del valor en el cable",v:vUART(d.bz,"valor de la orden"),p:params([["A − B > 0","bit 1"],["A − B < 0","bit 0"]]),x:""},
+     {c:"--p-modbus",el:"UNO R4 → bus → ATmega328P",pr:"Modbus RTU · eco de la función 06",t:"El R4 acepta la orden y responde el eco",v:w.html,p:params([["reg[2]","= "+d.bz+" en la memoria del R4"]]),x:"HR2 es el único registro escribible del R4; cualquier otra escritura recibe excepción 02."},
+     {c:"--p-gpio",el:"UNO R4 → pin D6 → buzzer",pr:"Salida digital · tone()",t:d.bz?"El R4 genera el patrón de alarma":"El buzzer queda en silencio",
+      v:d.bz?'<div class="viz">'+vTone()+'</div>':'<div class="phys"><span class="big">silencio</span></div>',
+      p:params([["tone(6, 600)","onda cuadrada de 600 Hz durante 250 ms"],["tone(6, 900)","900 Hz durante 250 ms"],["noTone","2 s de silencio y se repite"],["sin bloquear","una máquina de estados con millis(): el R4 sigue atendiendo el bus mientras suena"]]),x:"Si pasan 10 s sin consultas del maestro, el R4 apaga el buzzer por su cuenta."},
+     {c:"--p-modbus",el:"UNO R4 → ATmega328P (siguiente ciclo)",pr:"Modbus RTU · función 03",t:"El estado del buzzer vuelve en HR2",v:rs.html,p:params([["00 0"+d.bz,"<b>HR2 = "+d.bz+"</b>"]]),x:""},
+     ...tailSteps(d,{tHL:[3,14],what:"el estado del buzzer",jline:'j1["buzzer"] = d.bz;   // '+d.bz+'\ndoc["alarm"] = d.alarma;   // '+d.al,jKeys:["s1.buzzer","alarm"],npath:"s1.buzzer = "+d.bz,jParams:[['"buzzer"',"<b>"+d.bz+"</b>"],['"alarm"',"<b>"+d.al+"</b> (máscara)"]],
+       dest:[["--p-ws","HMI (WebSocket)",'<div class="big">'+(d.bz?"sonando":"apagada")+'</div><div class="mono">Alarma sonora · modo AUTO</div>'],["--p-http","Historial CSV",csvRow(d,[8,11])],
+             ["--p-opcua","OPC UA",'<div class="mono">ns=1;s=Buzzer Boolean = <b>'+(d.bz?"true":"false")+'</b><br>ns=1;s=Alarmas Int32 = <b>'+d.al+'</b></div>'],["--p-mbtcp","Modbus TCP · registros 7 y 8",mbTcpResp(d,[7,8])],
+             ["--p-tg","Telegram",'<div class="tgmsg">'+(d.al&1?"⚠️ ALERTA - Cámara de secado\n• Sobretemperatura (T ≥ consigna + 3 °C)\nT: "+(d.t10/10)+" °C | Consigna: "+(d.sp10/10)+" °C":d.al&2?"⚠️ ALERTA - Cámara de secado\n• Humedad alta (≥ 80 %)":"Alarmas activas: ninguna")+'</div>']]})
+    ];
+  }
+  return [];
+}
+
+const SIGIN={
+ temp:()=>'<div class="fld"><label for="sgT">Temperatura real de la cámara <output id="sgTo"></output></label><input type="range" id="sgT" min="0" max="50" step="0.1"></div>',
+ hum:()=>'<div class="fld"><label for="sgH">Humedad real de la cámara <output id="sgHo"></output></label><input type="range" id="sgH" min="20" max="90" step="1"></div>',
+ sp:()=>'<div class="fld"><label for="sgP">Posición del potenciómetro <output id="sgPo"></output></label><input type="range" id="sgP" min="0" max="1023" step="1"></div>',
+ tray:()=>'<div class="fld"><span class="lbl">Bandeja</span><div class="seg two" id="sgTray"><button data-v="1">Dentro</button><button data-v="0">Fuera</button></div></div>',
+ fan:()=>'<div class="fld"><label for="sgT">Temperatura real (consigna fija en el potenciómetro) <output id="sgTo"></output></label><input type="range" id="sgT" min="0" max="50" step="0.1"></div>',
+ bz:()=>'<div class="fld"><label for="sgT">Temperatura real (alarma con T ≥ consigna + 3 °C) <output id="sgTo"></output></label><input type="range" id="sgT" min="0" max="50" step="0.1"></div>'
+};
+let SK="temp", playTimer=null;
+function sigInput(){
+  $("#sigInput").innerHTML=SIGIN[SK]();
+  const t=$("#sgT"); if(t){t.value=G.T;t.addEventListener("input",()=>{G.T=+t.value;sigRender();});}
+  const h=$("#sgH"); if(h){h.value=G.H;h.addEventListener("input",()=>{G.H=+h.value;sigRender();});}
+  const p=$("#sgP"); if(p){p.value=G.pot;p.addEventListener("input",()=>{G.pot=+p.value;sigRender();});}
+  const tr=$("#sgTray"); if(tr){const sync=()=>tr.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((+b.dataset.v===1)===G.tray)));sync();
+    tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const nv=+b.dataset.v===1;if(nv&&!G.tray)G.cnt++;G.tray=nv;sync();sigRender();});}
+}
+function sigRender(){
+  const d=derive();
+  const o=$("#sgTo"); if(o)o.textContent=coma(G.T.toFixed(1))+" °C"+(SK!=="temp"?" · SP "+f1(d.sp10)+" °C":"");
+  const oh=$("#sgHo"); if(oh)oh.textContent=G.H+" %";
+  const op=$("#sgPo"); if(op)op.textContent=G.pot+" → SP "+f1(d.sp10)+" °C";
+  const st=stepsFor(SK,d);
+  $("#sigStages").innerHTML=st.map((s,i)=>'<li class="stg" id="stg'+i+'" style="--c:var('+s.c+')"><span class="n">'+(i+1)+'</span><div class="panel card2">'+
+    '<div class="sth"><div><p class="where">'+s.el+'</p><h3>'+s.t+'</h3></div><span class="ptag">'+s.pr+'</span></div>'+
+    (s.v?'<div class="viz">'+s.v+'</div>':'')+(s.p||'')+(s.x?'<p class="stxt mut">'+s.x+'</p>':'')+'</div></li>').join("");
+  $("#sigMap").innerHTML=st.map((s,i)=>(i?'<span class="ar">→</span>':'')+'<button data-i="'+i+'" style="--c:var('+s.c+')"><span class="n">'+(i+1)+'</span>'+esc(s.el.replace(" → bus → ","→").replace(/ \(.*\)/,""))+'</button>').join("");
+}
+function sigSel(k){SK=k;sigStop();$$("#sigTabs .sigtab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.s===k)));sigInput();sigRender();}
+function mark(i){$$("#sigStages .stg").forEach((el,j)=>el.classList.toggle("act",j===i));$$("#sigMap button").forEach((el,j)=>el.classList.toggle("act",j===i));}
+function sigStop(){if(playTimer){clearInterval(playTimer);playTimer=null;}mark(-1);}
+const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function go(i){const el=$("#stg"+i);mark(i);if(el)el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});}
+$("#sigTabs").addEventListener("click",e=>{const b=e.target.closest(".sigtab");if(b)sigSel(b.dataset.s);});
+$("#sigMap").addEventListener("click",e=>{const b=e.target.closest("button");if(b){sigStop();go(+b.dataset.i);}});
+$("#sigPlay").addEventListener("click",()=>{sigStop();let i=0;const n=$$("#sigStages .stg").length;go(0);
+  playTimer=setInterval(()=>{i++;if(i>=n){clearInterval(playTimer);playTimer=null;return;}go(i);},2600);});
+$("#sigStop").addEventListener("click",sigStop);
+sigSel("temp");
+
+/* preguntas */
+$("#qOpen").addEventListener("click",()=>$$("#qa details").forEach(d=>d.open=true));
+$("#qClose").addEventListener("click",()=>$$("#qa details").forEach(d=>d.open=false));
+})();
+</script>
